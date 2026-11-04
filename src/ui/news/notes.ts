@@ -13,6 +13,17 @@ import type { PatchNote } from './newsLogic.ts';
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    no: 27,
+    date: '2026-11-04',
+    title: '「黎明の大陸」のサムネイル',
+    items: [
+      {
+        kind: 'new',
+        text: '公式カード「黎明の大陸」（第一弾ドラフトセット）のサムネイルを用意しました。公式カードの一覧の上、ドラフト戦でカードの山を選ぶところ、ドラフトでカードを取っている間のデッキの欄に出ます。サイトのリンクを共有したときにも、この絵が出るようになりました。',
+      },
+    ],
+  },
+  {
     no: 26,
     date: '2026-11-01',
     title: '山札消滅・血の支払いを値上げ',

@@ -14,6 +14,7 @@ import { CardDetail } from '../components/CardDetail.tsx';
 import { CardView } from '../components/CardView.tsx';
 import { CostCurve } from '../components/CostCurve.tsx';
 import { RarityGem } from '../components/cardParts.tsx';
+import { OfficialSetArt } from '../components/OfficialSetArt.tsx';
 import { UiIcon } from '../components/UiIcon.tsx';
 import { useMediaQuery } from '../components/dialogUtil.ts';
 import { useHeightVar } from '../collection/sticky.ts';
@@ -59,6 +60,8 @@ export interface DraftBoardProps {
   /** 終わったときの説明と操作 */
   doneNote?: ReactNode;
   doneActions?: ReactNode;
+  /** 公式カードの山なら、デッキの欄の上（スマホは下）にセットのサムネイルを出す（決定事項 #151） */
+  officialSet?: boolean;
 }
 
 type Zoom = { card: CardDef; where: 'field'; index: number } | { card: CardDef; where: 'deck'; owner: PlayerId; count: number };
@@ -233,6 +236,7 @@ export function DraftBoard(props: DraftBoardProps) {
         </div>
 
         <div className="dboard__side">
+          {props.officialSet && wide && <OfficialSetArt variant="thumb" className="dboard__setart" />}
           {wide ? (
             <>
               <DeckPanel title="あなたのデッキ" label="あなたのデッキ" owner={me} taken={view.taken[me]} gi="visored-helm" onCard={(card, count) => setZoom({ card, where: 'deck', owner: me, count })} legends={view.legends} />
@@ -255,6 +259,7 @@ export function DraftBoard(props: DraftBoardProps) {
               )}
             </>
           )}
+          {props.officialSet && !wide && <OfficialSetArt variant="thumb" className="dboard__setart" />}
         </div>
       </div>
 

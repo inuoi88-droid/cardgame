@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { useConfirm } from '../components/ConfirmDialog.tsx';
 import { Modal } from '../components/controls.tsx';
+import { OfficialSetArt } from '../components/OfficialSetArt.tsx';
 import { Popover } from '../components/Popover.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { useToast } from '../components/Toast.tsx';
@@ -34,6 +35,14 @@ export function UiKitPage() {
         <span className="hint">共通部品の見本（開発用）</span>
       </div>
 
+      <section className="panel">
+        <h2>公式カードのセットのサムネイル</h2>
+        {/* 16:9。OGP の画像（public/og/reimei-1280x720.png）はこれを 1280px で撮ったもの（決定事項 #151） */}
+        <div className="uikit-setart">
+          <OfficialSetArt />
+          <OfficialSetArt variant="thumb" />
+        </div>
+      </section>
       <section className="panel">
         <h2>ボタン</h2>
         <div className="btn-row">

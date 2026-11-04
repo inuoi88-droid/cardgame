@@ -700,3 +700,33 @@
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   }
 }
+
+/* ---------------------------------------------------------------- 公式カードのセットのサムネイル（決定事項 #151） */
+/* 公式カードの一覧の上：大きすぎないよう幅を抑えて真ん中に */
+.official__hero {
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+.official__hero .setart {
+  box-shadow: var(--u-lift-1);
+}
+/* ドラフトの準備：公式カードの選択肢は、札の上に絵を敷く（絵は札の幅いっぱい・アイコンと文字はその下） */
+.dchoice--art {
+  align-content: start;
+}
+/* 絵のある選択肢と並ぶ札は、絵の高さまで引き伸ばさない */
+.dsetup__choices:has(.dchoice--art) {
+  align-items: start;
+}
+.dchoice__art {
+  grid-column: 1 / -1;
+  display: block;
+  margin: -2px -6px 6px;
+}
+/* ドラフトの最中：デッキの欄の上（スマホは下）に小さく */
+.dboard__setart {
+  width: 100%;
+  max-width: 420px;
+  justify-self: center;
+}

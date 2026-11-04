@@ -15,6 +15,7 @@ import { CardDetail } from '../components/CardDetail.tsx';
 import { useMediaQuery } from '../components/dialogUtil.ts';
 import { Sheet } from '../components/Sheet.tsx';
 import { CardSourceTabs } from '../components/CardSourceTabs.tsx';
+import { OfficialSetArt } from '../components/OfficialSetArt.tsx';
 import { UiIcon } from '../components/UiIcon.tsx';
 import { CardCollection } from '../collection/CardCollection.tsx';
 import { FilterChipsRow, FilterSheet, SearchBox, SortSelect, ViewSeg } from '../collection/Controls.tsx';
@@ -106,6 +107,9 @@ export function OfficialCardsPage() {
         </div>
       </div>
       <CardSourceTabs current="official" />
+      <div className="official__hero">
+        <OfficialSetArt count={officialCards.length} />
+      </div>
       <p className="hint official__lead">
         「{OFFICIAL_SET.name}」（版{OFFICIAL_SET.version}）：{officialCards.length}種類（コモン{counts.common}・レア{counts.rare}・エピック{counts.epic}・レジェンド{counts.legend}）。
         オンラインのドラフト戦はこのカードだけを使います。伏せた山にはコモンが{BALANCE.draft.pileCopies.common}枚ずつ、レアとエピックが

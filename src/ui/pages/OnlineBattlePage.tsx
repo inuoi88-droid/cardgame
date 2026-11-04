@@ -136,6 +136,7 @@ function OnlineRoomScreen({ session }: { session: OnlineSession }) {
           me={room.seat}
           names={[room.names[0] || 'プレイヤー', room.names[1] || 'プレイヤー']}
           oppGi={ONLINE_OPP_PORTRAIT}
+          officialSet
           onTake={() => undefined}
           doneNote={
             <>
@@ -229,6 +230,7 @@ function OnlineDraft({ room, r }: { room: RoomView; r: ReturnType<typeof useOnli
         me={room.seat}
         names={[room.names[0] || 'プレイヤー', room.names[1] || 'プレイヤー']}
         oppGi={ONLINE_OPP_PORTRAIT}
+        officialSet
         timeLeft={view.turn === null ? null : left}
         warnSeconds={10}
         timerHint={`1回の制限時間は${BALANCE.online.draftPickSeconds}秒。時間切れになると「おまかせ」で代わりに取ります（負けにはなりません）`}

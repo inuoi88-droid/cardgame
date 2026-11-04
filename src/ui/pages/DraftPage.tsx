@@ -7,7 +7,7 @@
  * 途中のドラフトは localStorage（cardgame.v1.cpuDraft）に置き、開き直したら続きから（読めなければ最初から）。
  */
 import { InviteChip } from '../social/InviteNotices.tsx';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ai, BALANCE, draft, uniqueName, type CardDef } from '../../engine/index.ts';
 import { OFFICIAL_SET } from '../../official/index.ts';
 import { useOfficialCards, usePresetDecks } from '../plaza/plazaStore.ts';
@@ -16,6 +16,7 @@ import { CardArtOf } from '../components/CardArt.tsx';
 import { CardView } from '../components/CardView.tsx';
 import { useConfirm } from '../components/ConfirmDialog.tsx';
 import { CostCurve } from '../components/CostCurve.tsx';
+import { OfficialSetArt } from '../components/OfficialSetArt.tsx';
 import { useToast } from '../components/Toast.tsx';
 import { addPick, cardsOf, countTotal, deckFromCounts, draftPool, makeOffer, runCpuDraft, type DraftCounts } from '../battle/draft.ts';
 import { loadSession, startSession } from '../battle/session.ts';
@@ -162,7 +163,7 @@ export function DraftPage() {
               公式カードを見る
             </a>
           </div>
-          <Choices name="draft-pool" options={POOL_CHOICES} value={poolKind} onChange={setPoolKind} />
+          <Choices name="draft-pool" options={POOL_CHOICES} value={poolKind} onChange={setPoolKind} art={{ official: <OfficialSetArt variant="thumb" count={officialCards.length} /> }} />
           <p className="hint">
             {pool.length}種類。デッキのルール（レアリティの枚数・同名の上限）を破るカードは取れません。
           </p>
@@ -192,12 +193,14 @@ export function DraftPage() {
 }
 
 /** 選択肢の札（ラジオ。サファイアの縁で選んだものが分かる） */
-function Choices<T extends string>({ name, options, value, onChange }: { name: string; options: { id: T; label: string; note: string; gi: UiIconName }[]; value: T; onChange: (v: T) => void }) {
+function Choices<T extends string>({ name, options, value, onChange, art }: { name: string; options: { id: T; label: string; note: string; gi: UiIconName }[]; value: T; onChange: (v: T) => void; art?: Partial<Record<T, ReactNode>> }) {
   return (
     <div className="dsetup__choices" role="radiogroup">
       {options.map((c) => (
-        <label key={c.id} className="dchoice">
+        <label key={c.id} className={cx('dchoice', art?.[c.id] && 'dchoice--art')}>
           <input type="radio" name={name} checked={value === c.id} onChange={() => onChange(c.id)} />
+          {/* 絵のある選択肢（公式カードのセットのサムネイル：決定事項 #151）は、札の上に絵を敷く */}
+          {art?.[c.id] && <span className="dchoice__art">{art[c.id]}</span>}
           <UiIcon name={c.gi} />
           <b>{c.label}</b>
           <small>{c.note}</small>
@@ -290,6 +293,7 @@ function FieldDraft({ saved, onChange, onQuit, onAgain }: { saved: SavedDraft; o
         me={ME}
         names={['あなた', 'CPU']}
         oppGi={CPU_PORTRAIT[level]}
+        officialSet={saved.pool === 'official'}
         thinking={turn === CPU}
         status={<InviteChip />}
         onTake={take}

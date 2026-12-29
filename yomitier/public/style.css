@@ -77,13 +77,27 @@ label{font-weight:700}
 .hits{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end}
 .hits small{font-weight:700}
 .tag{font-weight:900;font-size:14px;border-radius:8px;padding:1px 8px;background:var(--ink);color:#fff}
-.vote{display:inline-flex;align-items:center;gap:4px;background:#f6f2f9;border-radius:10px;padding:3px 8px;font-weight:700;font-size:15px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:7px 8px;text-align:center;border-top:2px solid var(--line);white-space:nowrap}
 thead th{border:0;font-weight:700;font-size:14px}thead .face{margin:auto}
 td.hit{font-weight:900;background:#d9f3e5}td:not(.hit){color:var(--soft)}
 td.ans{font-weight:900;color:var(--ink)}
+
+/* 全員一致のマトリクス */
+.mx.card{padding:10px}
+.mx table{border-collapse:separate;border-spacing:0 6px;table-layout:fixed;min-width:calc(58px + var(--n)*68px)}
+.mx th,.mx td{border:0;padding:8px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.mx thead th{font-size:14px;font-weight:900;padding:2px 3px;vertical-align:bottom}
+.mx tr>th:first-child{width:58px;position:sticky;left:0;z-index:1;background:#fff;box-shadow:-10px 0 0 #fff}
+.mx tbody tr>th:first-child{background:var(--c);color:#fff;border-radius:3px 0 0 3px}
+.mx tbody th b{display:block;font:400 24px/1.1 var(--disp)}.mx tbody th small{color:#fff;font-size:13px;font-weight:900;white-space:nowrap;letter-spacing:-.04em}
+.mx tbody td{background:#f6f2f9;color:var(--ink);font-weight:700;font-size:14px;height:74px}
+.mx tbody td:last-child{border-radius:0 12px 12px 0}
+.mx td span{display:grid;justify-items:center;gap:3px}
+.mx td.top{background:#ffe69a;font-weight:900}.mx .same td{background:#bfebd2;font-weight:900}
+.mx .closed td{font:400 20px var(--disp);color:#8d7f9c}
+.mx .new td span{animation:open .55s cubic-bezier(.2,1.5,.4,1)}
 
 /* 結果 */
 .awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}

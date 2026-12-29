@@ -193,20 +193,29 @@ function rankView() {
   <div class="row">${lead && !r.done.length && r.rerolls ? `<button class="btn small" data-act="reroll">お題を変える（あと${r.rerolls}回）</button>` : ''}${session && isHost() && r.done.length ? '<button class="btn small" data-act="force">待たずに進める</button>' : ''}</div></div>`;
 }
 
+// 全員一致の答え合わせ：横に答えた人、縦に順位。いちばん多かった答えに色を付ける
+function matrix(r) {
+  const n = r.members.length;
+  const body = [...Array(r.slots).keys()].map(pos => {
+    const row = r.rows.find(x => x.pos === pos), th = s => `<th scope="row" ${T(pos)}><b>${label(pos, r.slots)}</b>${s}</th>`;
+    if (!row) return `<tr class="closed">${th('')}${r.members.map(() => '<td>？</td>').join('')}</tr>`;
+    const votes = r.members.map(id => row.votes[id]), num = x => votes.filter(v => v === x).length, top = Math.max(...votes.map(num));
+    return `<tr class="${row.same ? 'same' : ''} ${pos === r.slots - r.shown ? 'new' : ''}">${th(`<small>${row.same ? '一致' : top > 1 ? `${top}/${n}人` : 'バラバラ'}</small>`)}${votes.map(x => `<td class="${top > 1 && num(x) === top ? 'top' : ''}"><span>${face(r.prompt.faces[x], 34, row.same ? 'wow' : 'smile')}${esc(r.prompt.items[x])}</span></td>`).join('')}</tr>`;
+  }).join('');
+  return `<div class="scroll card mx" tabindex="0" role="region" aria-label="みんなの答え"><table style="--n:${n}"><thead><tr><th><small>答えた人</small></th>${r.members.map(id => `<th scope="col">${esc(P(id).name)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
 function revealView() {
   const r = view.round, all = r.shown === r.slots, can = isHost() || r.main === view.me, guessers = r.members.filter(id => id !== r.main);
-  const rows = [...Array(r.slots).keys()].map(pos => {
+  const rows = !r.main ? matrix(r) : [...Array(r.slots).keys()].map(pos => {
     const row = r.rows.find(x => x.pos === pos), b = `<b ${T(pos)}>${label(pos, r.slots)}</b>`;
     if (!row) return `<div class="tier big hidden">${b}<div class="in">？</div></div>`;
     const fresh = pos === r.slots - r.shown ? 'new' : '';
-    if (r.main) {
+    {
       const hit = guessers.filter(id => row.votes[id] === row.answer);
       const tag = hit.length === guessers.length && guessers.length > 1 ? '<span class="tag">全員に読まれた</span>' : hit.length === 1 && guessers.length > 1 ? '<span class="tag">ひとりだけ的中</span>' : '';
       return `<div class="tier big ${fresh}">${b}<div class="in"><span class="word">${wordHtml(r, row.answer)}</span><span class="hits">${tag}${hit.length ? hit.map(id => `<span title="${esc(P(id).name)}">${face(P(id).face, 36, 'wow')}<span style="position:absolute;clip-path:inset(50%)">${esc(P(id).name)}が的中</span></span>`).join('') : '<small>だれも当たらず</small>'}</span></div></div>`;
     }
-    if (row.same) return `<div class="tier big ${fresh}">${b}<div class="in"><span class="word">${wordHtml(r, Object.values(row.votes)[0])}</span><span class="hits"><span class="tag" style="background:var(--t3)">そろった！</span></span></div></div>`;
-    const g = {}; for (const [id, x] of Object.entries(row.votes)) (g[x] ??= []).push(id);
-    return `<div class="tier big ${fresh}">${b}<div class="in">${Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([x, ids]) => `<span class="vote">${esc(r.prompt.items[x])} ← ${ids.map(id => esc(P(id).name)).join('・')}</span>`).join('')}</div></div>`;
   }).join('');
   const hits = Object.fromEntries(guessers.map(id => [id, r.rows.filter(x => x.votes[id] === x.answer).length]));
   const perfect = guessers.filter(id => hits[id] === r.slots);
@@ -264,14 +273,16 @@ function render() {
   const focus = document.activeElement?.closest?.('#app [id], #app [data-act], #app [data-word]');
   const sel = focus && (focus.id ? '#' + focus.id : focus.dataset.word ? `#app [data-word="${focus.dataset.word}"]` : `#app [data-act="${focus.dataset.act}"]${focus.dataset.k ? `[data-k="${focus.dataset.k}"]` : ''}${focus.dataset.v ? `[data-v='${focus.dataset.v}']` : ''}`);
   const html = inGame ? { lobby: lobbyView, rank: rankView, reveal: revealView, end: endView }[view.phase]() : { home: homeView, local: localView, packs: packsView, plaza: plazaView }[screen]();
+  const left = $('.mx')?.scrollLeft; // 横に送った位置は、めくっても保つ
   $('#app').innerHTML = (offline ? '<p class="off" role="alert">つなぎ直しています…</p>' : '') + html;
+  if (left && $('.mx')) $('.mx').scrollLeft = left;
   if (sel) document.querySelector(sel)?.focus({ preventScroll: true });
   const scene = inGame ? view.phase + (r?.key ?? '') + (local?.ready ?? '') : screen + openPack;
   if (scene !== lastScene) { lastScene = scene; scrollTo(0, 0); }
   tick();
   if (inGame && view.phase === 'reveal' && r.shown && heard !== r.key + '/' + r.shown) {
     heard = r.key + '/' + r.shown;
-    $('#app .tier.new')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('#app .tier.new, #app .mx .new')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     const f = 330 * 2 ** (r.shown / r.slots), row = r.rows.at(-1), good = r.main ? Object.values(row.votes).filter(v => v === row.answer).length > 1 : row.same;
     beep([f], ...(good ? [[f * 1.26, .3], [f * 1.5, .4, .3]] : [[f * .75, .3, .3]]), ...(r.ok ? [[784, .7], [988, .82], [1175, .94, .5]] : []));
   }

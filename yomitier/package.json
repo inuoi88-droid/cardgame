@@ -1,0 +1,13 @@
+{
+  "name": "yomitier",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build-single.js"
+  }
+}

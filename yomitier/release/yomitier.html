@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>よみティア</title>
+<meta name="claude:search" content="よみティアは、友だちがつけたS〜Dの順位を当てるパーティーゲーム。主役がこっそり並べたティア表をほかの人が予想し、1段ずつ答え合わせをする。全員の答えをそろえる「全員一致」や、お題の自作もある。黄色い背景に、色つきの段と丸いキャラクターが並ぶ日本語の画面。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffcf33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e63946'/%3E%3Cpath d='M9 9h14v5h-4.500v10h-5V14H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#ffcf33;--deep:#f7b500;--ink:#2b1a3d;--soft:#6b5a7c;--card:#fff;--line:#e9e2ef;--red:#e63946;
+--t0:#e63946;--t1:#f3722c;--t2:#e0a100;--t3:#2f9e68;--t4:#2f6fde;--t5:#6f4bd8;--t6:#b13fb0;--t7:#6b5a7c;
+--disp:"Dela Gothic One","Hiragino Kaku Gothic StdN","Yu Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;color-scheme:light;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.25;text-wrap:balance;word-break:auto-phrase}
+h2{font-size:24px}h3{font-size:18px}
+small{font-size:14px;color:var(--soft)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--t4);outline-offset:2px}
+main,header{max-width:1080px;margin:auto;padding:0 max(16px,env(safe-area-inset-left))}
+main{padding-bottom:48px}
+header{display:flex;align-items:center;gap:8px;height:60px}
+header .logo{font-family:var(--disp);font-size:20px;margin-right:auto;padding:8px 0;min-height:44px}
+.link{min-height:44px;padding:8px 10px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.btn{min-height:52px;padding:10px 22px;border-radius:16px;background:#fff;font-weight:900;font-size:17px;box-shadow:0 4px 0 #0002;line-height:1.3}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
+.btn.main{background:var(--ink);color:#fff}.btn.go{background:var(--red);color:#fff}
+.btn.small{min-height:44px;padding:6px 14px;font-size:15px;border-radius:12px;box-shadow:none;background:#f3eef7}
+.btn:disabled{opacity:.45;cursor:default}
+.wide{width:100%}
+.home .btn.small{padding-inline:4px;white-space:nowrap}
+.card{background:var(--card);border-radius:24px;padding:20px}
+.stack{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1}
+input[type=text],textarea,select{width:100%;min-height:48px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:17px;font-weight:700}
+input::placeholder,textarea::placeholder{color:#978aa5;font-weight:500}
+label{font-weight:700}
+.face{flex:none;display:block}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+
+/* ホーム */
+.home{display:grid;gap:24px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;padding-top:8px}
+.home h1{font-size:clamp(38px,6vw,64px);line-height:1.05}
+.home .lead{font-size:17px;font-weight:700;margin-top:10px}
+.poster{background:#fff;border-radius:28px;padding:18px;transform:rotate(-1.2deg)}
+.poster .q{font-family:var(--disp);font-size:clamp(18px,2.6vw,25px);padding:2px 4px 12px;line-height:1.3}
+.poster .tier{height:clamp(54px,8.5vh,72px);overflow:hidden}
+.poster .tier .face{align-self:flex-end;margin-bottom:-14px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px;padding-top:24px;border-top:4px solid var(--ink)}
+.how h3{margin-bottom:4px}
+
+/* ティア表 */
+.board{display:grid;gap:6px}
+.tier{display:flex;align-items:stretch;gap:0;min-height:58px;border-radius:14px;background:#f6f2f9;overflow:hidden;width:100%;text-align:left}
+.tier>b{flex:none;width:58px;display:grid;place-items:center;color:#fff;font:400 26px/1 var(--disp);background:var(--c)}
+.tier>.in{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px}
+.tier.open{border:0}.tier.pick{box-shadow:inset 0 0 0 3px var(--ink)}
+.tier.over{background:#ffe9a3}
+.word{min-height:46px;padding:6px 16px;border-radius:12px;background:#fff;font-weight:900;font-size:17px;line-height:1.25;box-shadow:0 3px 0 #0000001f;touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;gap:8px;text-align:left}
+.word.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);box-shadow:0 12px 24px #0003}
+.word.drag{opacity:.25}
+.tray{display:flex;flex-wrap:wrap;gap:10px;min-height:74px;align-content:flex-start;padding:14px;border-radius:18px;background:var(--deep)}
+.tray p{font-weight:700;align-self:center}
+.play{max-width:640px;margin:auto;display:grid;gap:14px}
+.qbox{text-align:center;padding:6px 0 2px}
+.qbox h1{font-size:clamp(25px,5.4vw,36px);margin-top:4px}
+.qbox .who{justify-content:center}
+.meta{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}
+.timer{font-variant-numeric:tabular-nums;background:var(--ink);color:#fff;border-radius:10px;padding:1px 10px}
+.timer.hot{background:var(--red)}
+.crowd{display:flex;flex-wrap:wrap;gap:8px 14px}
+.crowd .who.wait{opacity:.45}
+.tick{color:var(--t3)}
+
+/* 答え合わせ */
+.tier.big{min-height:66px;background:#fff}
+.tier.big .word{box-shadow:none;padding:0 4px;font-size:19px;background:none}
+.tier.big.hidden{background:#fff8}.tier.hidden .in{font:400 24px var(--disp);color:#a48a3a;justify-content:center}
+.tier.new .in{animation:open .55s cubic-bezier(.2,1.5,.4,1)}
+.tier.new .hits .face{animation:pop .5s .45s backwards cubic-bezier(.2,1.8,.4,1)}
+@keyframes open{from{transform:translateY(30px) scale(.8);opacity:0}}
+@keyframes pop{from{transform:scale(0)}}
+.hits{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end}
+.hits small{font-weight:700}
+.tag{font-weight:900;font-size:14px;border-radius:8px;padding:1px 8px;background:var(--ink);color:#fff}
+.vote{display:inline-flex;align-items:center;gap:4px;background:#f6f2f9;border-radius:10px;padding:3px 8px;font-weight:700;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;text-align:center;border-top:2px solid var(--line);white-space:nowrap}
+thead th{border:0;font-weight:700;font-size:14px}thead .face{margin:auto}
+td.hit{font-weight:900;background:#d9f3e5}td:not(.hit){color:var(--soft)}
+td.ans{font-weight:900;color:var(--ink)}
+
+/* 結果 */
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.award{display:grid;gap:8px;align-content:start}
+.award h3{font-size:21px;color:var(--red)}
+.pair{background:var(--ink);color:#fff;border-radius:28px;padding:26px 20px;text-align:center;display:grid;gap:8px;justify-items:center}
+.pair .duo{display:flex}.pair .duo .face+.face{margin-left:-16px}
+.pair .rate{font:400 clamp(48px,11vw,76px)/1 var(--disp);color:var(--bg)}
+.pair .names{font:400 23px/1.3 var(--disp)}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;font-weight:700}
+.bar i{height:14px;border-radius:7px;background:linear-gradient(var(--t3) 0 0) 0/var(--w) 100% no-repeat #f0eaf4}
+
+/* ロビー・設定 */
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.code{font:400 clamp(40px,8vw,58px)/1.1 var(--disp);letter-spacing:.08em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 14px;border-radius:12px;background:#f3eef7;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:disabled{cursor:default}.seg button:disabled:not([aria-pressed=true]){opacity:.5}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{display:grid;gap:2px;padding:12px;border-radius:16px;background:#f3eef7;text-align:left;align-content:start}
+.modes button b{font:400 18px var(--disp)}.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
+.modes button[aria-pressed=true] small{color:#fffc}
+.list>li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid var(--line)}.list>li:first-child{border:0}
+.hand{min-height:62vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center}
+.hand h1{font-size:clamp(28px,7vw,44px)}
+
+dialog{width:min(560px,calc(100vw - 24px));max-height:min(86vh,820px);border:0;border-radius:24px;padding:20px;color:var(--ink);background:#fff;overflow:auto}
+dialog::backdrop{background:#2b1a3d99}
+dialog .btn{box-shadow:none}dialog .btn:not(.main,.go){background:#f3eef7}
+.how-list{display:grid;gap:10px;counter-reset:n}.how-list li{counter-increment:n;padding-left:2em;position:relative}.how-list li::before{content:counter(n);position:absolute;left:0;font:400 19px/1.4 var(--disp);color:var(--red)}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;max-width:calc(100vw - 32px);width:max-content;background:var(--ink);color:#fff;font-weight:700;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.on{opacity:1}
+.off{background:var(--red);color:#fff;font-weight:700;text-align:center;border-radius:12px;padding:8px;margin-bottom:12px}
+@media(max-width:760px){
+.home,.lobby{grid-template-columns:minmax(0,1fr)}.home{gap:18px}.home h1{font-size:42px}
+.poster .tier{height:50px;min-height:50px}.poster{padding:14px}
+.how{grid-template-columns:minmax(0,1fr);gap:14px}
+.tier>b{width:48px;font-size:22px}.card{padding:16px;border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+window.YOMI_SINGLE = true;
+// お題データ。1行 = 「問い/問い/問い|ことば、ことば、…」
+// ことばは5つ以上。6つ以上ある行は、出題のたびに5つ選ぶ。問いの末尾には「順は？」が付く。
+const RAW = {
+  food: ['食べもの', `
+最後の晩餐に食べたい/毎日食べてもあきない/におわせで写真を上げたい|寿司、焼き肉、ラーメン、カレー、おにぎり、ピザ、うなぎ
+おにぎりの具として好きな/コンビニで売り切れていたら悲しい|ツナマヨ、鮭、梅、明太子、昆布、いくら、おかか
+深夜2時に食べたい/罪悪感がすごい|カップ麺、ポテトチップス、アイス、フライドチキン、牛丼、チョコレート
+お祭りの屋台でまず買いたい/家で作りたい|たこ焼き、焼きそば、りんご飴、かき氷、チョコバナナ、じゃがバター
+鍋に入っていてうれしい/鍋から先に無くなりそうな|白菜、豆腐、鶏団子、えのき、豚バラ、春菊、うどん
+おでんで最初に取りたい/ひとり1個までにするべき|大根、たまご、ちくわ、はんぺん、牛すじ、餅巾着、こんにゃく
+朝ごはんに出てきたらうれしい/旅館の朝食でテンションが上がる|納豆、焼き鮭、パンケーキ、卵かけごはん、フレンチトースト、みそ汁
+冷蔵庫に入っていてほしい/勝手に食べられたら許せない|プリン、チーズ、ハム、いちご、炭酸水、シュークリーム
+パンの中でいちばん好きな/無人島に1年分持っていきたい|メロンパン、カレーパン、食パン、クロワッサン、あんパン、塩パン
+目玉焼きにかけたい/一生それしか使えなくても耐えられる調味料の|しょうゆ、ソース、塩こしょう、ケチャップ、マヨネーズ、ポン酢
+好きな寿司ネタの/回ってきたら必ず取る|サーモン、まぐろ、えび、いくら、えんがわ、たまご、うに
+から揚げにつけたい/ポテトにつけたい|レモン、マヨネーズ、ケチャップ、塩、七味、タルタルソース
+アイスの味として好きな/シャンプーの香りになってほしい|バニラ、抹茶、チョコミント、いちご、ラムレーズン、クッキー、マンゴー
+給食で出たらうれしかった/じゃんけんに参加したい|揚げパン、カレー、冷凍みかん、ソフト麺、きなこ餅、から揚げ
+ラーメンの種類として好きな/ひとりで食べに行きたい|しょうゆ、みそ、塩、とんこつ、担々麺、つけ麺
+ラーメンのトッピングで外せない/多めに入れたい|チャーシュー、味玉、ねぎ、のり、メンマ、コーン、もやし
+好きな果物の/むくのがめんどうな|桃、りんご、みかん、パイナップル、柿、マンゴー
+無くなったら困る飲みものの/水道から出てきてほしい|お茶、コーヒー、牛乳、コーラ、オレンジジュース、みそ汁
+この世から消えても平気な/子どものころ苦手だった|ピーマン、しいたけ、なす、トマト、セロリ、ゴーヤ
+バイキングで最初に取りに行く/お皿に山盛りにしたい|ローストビーフ、サラダ、カレー、デザート、寿司、パスタ
+ピザにのっていてほしい/ピザにのっていたら議論になる|チーズ増量、サラミ、パイナップル、コーン、きのこ、バジル
+みそ汁の具として好きな/二日連続でも平気な|わかめ、豆腐、なめこ、あさり、油揚げ、じゃがいも
+差し入れでもらったらうれしい/配るのに向いている|ドーナツ、栄養ドリンク、たい焼き、みかん、シュークリーム、おせんべい
+映画館で食べたい/音が気になる|ポップコーン、ホットドッグ、チュロス、ナチョス、グミ
+`],
+  hobby: ['趣味・あそび', `
+休みの日にしたい/ひとりでも楽しめる/お金をかけられる|映画、読書、ゲーム、買い物、サウナ、カフェめぐり、キャンプ
+うまくなりたい/発表会で披露したい|ピアノ、ギター、歌、ダンス、ドラム、バイオリン
+カラオケで大事だと思う/カラオケでやられると困る|選曲、音程、もりあげ、合いの手、採点、マイクの順番
+スポーツを見るなら好きな/自分がやるなら得意そうな/筋肉痛がひどそうな|サッカー、野球、バスケ、バレー、テニス、卓球、水泳
+運動会で活躍できそうな/大人になってもやりたい|リレー、綱引き、玉入れ、借りもの競走、大玉転がし、パン食い競走
+ゲームでなりたい職業の/現実で役に立ちそうな|勇者、魔法使い、僧侶、盗賊、遊び人、格闘家
+漫画のジャンルで好きな/主人公になりたい|バトル、恋愛、ホラー、ギャグ、スポーツ、料理、ミステリー
+遊園地で最初に乗りたい/絶対に乗りたくない|ジェットコースター、観覧車、お化け屋敷、メリーゴーラウンド、コーヒーカップ、フリーフォール
+集まったときにやりたい/性格が出る|人狼、トランプ、ジェンガ、しりとり、マージャン、クイズ
+映画のジャンルでよく見る/ひとりで見たい|アクション、ホラー、恋愛、アニメ、SF、コメディ
+子どものころ夢中だった/いま本気でやりたい|かくれんぼ、おにごっこ、缶けり、砂遊び、なわとび、秘密基地づくり
+始めてみたい/三日坊主になりそうな/続けている人を尊敬する|筋トレ、日記、早起き、英会話、ランニング、自炊
+動画サイトでつい見てしまう/自分が投稿するなら選ぶ|料理動画、ゲーム実況、ねこの動画、旅行記、ルームツアー、大食い
+推し活で大事だと思う/いちばんお金が消えそうな|ライブ、グッズ、布教、遠征、誕生日のお祝い
+冬にやりたい/夏にやってみたい|スキー、こたつでみかん、温泉、鍋パーティー、雪合戦
+夏の思い出として最高な/来年こそやりたい|花火、海、バーベキュー、夏フェス、虫とり、肝だめし
+文化祭でやりたかった/準備がいちばん楽しそうな|お化け屋敷、劇、バンド、メイド喫茶、焼きそば屋、迷路
+トランプゲームで得意な/友情が試される|大富豪、ババ抜き、七並べ、神経衰弱、スピード、ダウト
+楽器を習うなら選びたい/弾けたらモテそうな|ピアノ、サックス、三味線、ハープ、ウクレレ、フルート
+作れたらかっこいい/手作りでもらったらうれしい|編みもの、家具、アクセサリー、陶器、ケーキ、服
+`],
+  love: ['恋愛', `
+恋人にするなら重視する/初対面で見てしまう|顔、性格、声、清潔感、笑いのツボ、金銭感覚
+初デートで行きたい/付き合って3年目に行きたい|水族館、映画館、遊園地、カフェ、居酒屋、動物園
+言われてキュンとする/言うのが恥ずかしい|会いたい、かわいいね、送っていくよ、声が聞きたい、手つなご、好き
+告白されるならうれしい/ドラマみたいだと思う|夜景の前、放課後の教室、電話、手紙、帰り道、観覧車の中
+恋人にされたら冷める/実は自分もやりかねない|遅刻、店員さんに横柄、スマホばかり見る、食べ方が汚い、割り勘が細かい
+付き合ったら毎日したい/めんどうに感じそうな|電話、メッセージ、おそろい、おはようのあいさつ、写真を撮る
+記念日にもらいたい/あげるなら選ぶ|手紙、アクセサリー、花束、旅行、手料理、サプライズ動画
+ときめくしぐさの/自然にできたら強い|頭をなでる、袖をつかむ、目が合って笑う、上着を貸す、耳元で話す
+恋のライバルにいたら手ごわい/友だちとしては最高な|幼なじみ、先輩、転校生、職場の同僚、店員さん
+失恋したときにしたい/友だちに付き合ってほしい|やけ食い、カラオケ、ひとり旅、髪を切る、泣ける映画、長電話
+結婚相手に求める/自分がすでに持っていそうな|やさしさ、経済力、料理の腕、ユーモア、体力、整理整頓
+浮気だと感じる/先に言ってくれれば許せる|ふたりでごはん、手をつなぐ、毎日連絡、おそろいを持つ、元恋人と会う
+デートで着てきてほしい/自分が着たい|浴衣、スーツ、白シャツ、パーカー、ニット、ジャージ
+モテそうな特技の/実際に身につけたい|料理、ギター、マジック、運転、スポーツ、外国語
+あこがれる出会い方の/現実にありそうな|本屋で同じ本を取る、友だちの紹介、雨の日の相合い傘、アプリ、旅先、職場
+同棲したらもめそうな/ゆずれない|家事の分担、エアコンの温度、寝る時間、お金の管理、お風呂の順番
+恋人に秘密にしたい/バレたら開き直る|貯金額、元恋人の数、すっぴん、部屋の汚さ、昔の日記
+好きな人から届いたらうれしい/返信に悩む|スタンプ1個、長文、ボイスメッセージ、自撮り、空の写真
+恋愛ドラマで好きな展開の/自分なら耐えられない|三角関係、身分ちがいの恋、すれちがい、記憶喪失、幼なじみの逆転、契約結婚
+キュンとする呼ばれ方の/ふだん呼ばれたい|下の名前、あだ名、名字にさん付け、ちゃん付け、おまえ
+`],
+  moshimo: ['もしも', `
+ゾンビ発生時に乗りたい/通勤に使いたい|戦車、自転車、バス、ヘリコプター、馬、クルーザー
+ゾンビと戦うときに持ちたい/家にあったら困る|フライパン、チェーンソー、日本刀、バット、水鉄砲、ギター
+手に入れたい超能力の/悪用してしまいそうな/持っていたら疲れそうな|透明人間、瞬間移動、時間停止、心を読む、空を飛ぶ、未来予知
+無人島に持っていきたい/友だちが持ってきたら怒る|ナイフ、ライター、テント、スマホ、釣りざお、漫画全巻
+宝くじで1億円当たったらしたい/実際にやってしまいそうな|貯金、世界一周、家を買う、仕事をやめる、家族に配る、豪遊
+生まれ変わるならなりたい/1日だけ体験したい|鳥、ねこ、石油王、イルカ、宇宙人、大きな木
+地球最後の日にしたい/意外とやらなそうな|家族と過ごす、寝る、好きなものを食べる、告白する、海を見る
+タイムマシンで行きたい/そのまま住みたい|恐竜時代、江戸時代、平安時代、100年後、生まれた日、昨日
+過去の自分に伝えたい/言っても聞かなそうな|勉強しろ、貯金しろ、早く寝ろ、告白しろ、歯をみがけ
+魔法がひとつ使えるなら欲しい/毎日使いそうな|部屋を片づける、傷を治す、火を出す、動物と話す、物を大きくする
+透明人間になれたら行きたい/すぐ見つかりそうな|映画館、銀行の金庫、有名人の家、職員室、友だちの家
+巨大化したらうれしい/襲ってきたら怖い|ねこ、ハムスター、カブトムシ、ひよこ、うさぎ、カニ
+家の中にいきなり現れたら困る/仲よくなれそうな|宇宙人、忍者、幽霊、くま、サンタクロース、警察
+宇宙旅行に持っていきたい/うっかり忘れそうな|枕、ふりかけ、カメラ、トランプ、パスポート、歯ブラシ
+王様になったら決めたい/国民に怒られそうな|毎週3連休、おやつの義務化、昼寝の時間、満員電車の禁止、宿題の廃止
+有名になれるならなりたい/1か月で疲れそうな|俳優、歌手、芸人、スポーツ選手、小説家、動画配信者
+ロボットに任せたい/ロボットには任せたくない|料理、掃除、仕事、恋愛相談、運転、買い物
+100万円で1か月過ごすなら住みたい/泊まるだけで満足しそうな|高級ホテル、豪華客船、古民家、キャンプ場、南の島、ネットカフェ
+一生どれかを我慢するなら手放せる/無くなったら泣く|スマホ、お菓子、お風呂、音楽、エアコン、布団
+入れ替わるなら1日なりたい/入れ替わられたら困る|総理大臣、アイドル、赤ちゃん、社長、飼いねこ、親
+記憶を消してもう一度楽しみたい/人にすすめたい|好きな漫画、初めての海外、初恋、大好きなゲーム、感動した映画
+脱獄するなら使いたい/すぐ捕まりそうな方法の|スプーンで穴を掘る、変装、看守と仲よくなる、段ボールに隠れる、正面突破
+閉じ込められるなら耐えられる/友だちとなら楽しそうな|エレベーター、図書館、スーパー、遊園地、学校、水族館
+お金で買えるなら欲しい/値段が高くなりそうな|時間、才能、若さ、友情、健康、自信
+妖怪になるなら選びたい/実は身近にいそうな|座敷わらし、河童、天狗、ろくろ首、ぬりかべ、雪女
+桃太郎のおともにしたい/きびだんごで裏切りそうな|ゴリラ、わに、いぬ、フクロウ、ねこ、ペンギン
+`],
+  life: ['くらし', `
+朝起きてすぐやる/寝坊したら真っ先に省く|顔を洗う、スマホを見る、トイレ、朝ごはん、着替え、二度寝
+家事の中で好きな/だれかに代わってほしい|料理、洗濯、皿洗い、掃除機、トイレ掃除、ごみ出し、アイロン
+お風呂で最初に洗う/ていねいに洗っている|頭、顔、体、足、腕
+部屋に置きたい/実際にはじゃまになりそうな|大きなソファ、観葉植物、プロジェクター、こたつ、ハンモック、水槽
+停電したら困る/1週間なくても生きられる|冷蔵庫、照明、Wi-Fi、エアコン、テレビ、洗濯機
+なくすと焦る/よくなくす|鍵、財布、スマホ、イヤホン、傘、定期券
+住むなら重視する/ゆずってもいい|駅からの近さ、家賃、広さ、日当たり、静かさ、築年数
+好きな季節・行事の/準備がめんどうな|お正月、花見、夏祭り、ハロウィン、クリスマス、節分
+癒やされる音の/目覚ましにしたい|雨の音、波の音、たき火の音、ねこのゴロゴロ、風鈴、虫の声
+好きなにおいの/香水にしてほしい|雨上がり、焼きたてのパン、新しい本、石けん、コーヒー、畳
+天気の中で好きな/布団から出たくない|晴れ、くもり、小雨、雪、台風、霧
+寝るときにこだわる/無いと眠れない|枕、暗さ、静かさ、室温、抱きまくら、寝る前のスマホ
+無駄づかいしてしまう/後悔しない|コンビニ、服、ゲーム、外食、タクシー、推しのグッズ
+スマホで一日でいちばん使う/消えたら生活が止まる|地図、カメラ、メッセージ、動画、ゲーム、天気予報
+もらってうれしい/おとなになって価値がわかった|タオル、商品券、入浴剤、お米、花、靴下
+地味にイラッとする/自分もやっている|靴下に穴、充電のし忘れ、レジで割り込み、開けにくい袋、返信が遅い
+小さな幸せを感じる/だれかに自慢したくなる|信号が全部青、茶柱が立つ、布団がふかふか、おつりがゾロ目、当たりつきアイス
+引っ越したら最初に買う/最後まで買わなそうな|カーテン、ベッド、テーブル、炊飯器、ゴミ箱、テレビ
+捨てられない/こっそりため込んでいる|紙袋、昔の写真、着ない服、空き箱、手紙、割りばし
+もしもの備えで大事な/いま家に足りない|水、食料、懐中電灯、電池、トイレットペーパー、ラジオ
+`],
+  animal: ['いきもの', `
+ペットにしたい/話ができたら楽しそうな/生まれ変わったらなりたい|いぬ、ねこ、うさぎ、ハムスター、オウム、かめ、金魚
+素手で戦いたくない/実はやさしそうな|ゴリラ、ライオン、くま、カンガルー、サメ、ゾウ
+動物園で最初に見たい/30分見ていられる|パンダ、キリン、ペンギン、ライオン、カピバラ、レッサーパンダ
+水族館で好きな/絵に描くのが難しい|イルカ、クラゲ、ペンギン、サメ、チンアナゴ、タコ
+突然出てきたら叫ぶ/おとななら平気なふりをしたい|ゴキブリ、クモ、ヘビ、ハチ、カエル、ムカデ
+虫の中で許せる/飼ってもいい|カブトムシ、ちょうちょ、てんとう虫、バッタ、ダンゴムシ、トンボ
+仕事仲間にいたら頼れる/上司だったらいやな|アリ、フクロウ、いぬ、ゾウ、ねこ、ナマケモノ
+乗ってみたい/振り落とされそうな|馬、ラクダ、ゾウ、イルカ、ダチョウ、ワニ
+恐竜や伝説の生きもので会いたい/飼うなら大変そうな|ティラノサウルス、ユニコーン、ドラゴン、ツチノコ、人魚、ペガサス
+寝顔がかわいい/となりで寝てほしい|ねこ、パンダ、コアラ、ラッコ、子ぶた、いぬ
+鳴き声が好きな/目覚ましになってほしい|うぐいす、にわとり、ねこ、羊、カラス、ふくろう
+かわいいと思う/実は性格がきつそうな|ハムスター、シマエナガ、アザラシ、リス、コアラ、ひよこ
+体の一部を借りたい/あったら服に困りそうな|鳥の羽、キリンの首、ゾウの鼻、うさぎの耳、ねこのしっぽ、カメの甲羅
+運動会に出たら優勝しそうな/応援したくなる|チーター、カンガルー、ダチョウ、いぬ、ペンギン、サル
+干支から選ぶなら好きな/追加で入れてあげたい|いぬ、ねこ、とら、うさぎ、たぬき、パンダ、くじら
+自分に似ている/ともだちに似ている人がいる|ねこ、いぬ、たぬき、きつね、くま、フクロウ
+森で道を聞きたい/うそを教えてきそうな|くま、リス、きつね、しか、ふくろう、たぬき
+歌がうまそうな/バンドを組みたい|カナリア、オオカミ、クジラ、カエル、にわとり、セミ
+`],
+  work: ['学校・しごと', `
+好きだった教科の/いま受け直したい/点数がよかった|国語、数学、体育、美術、音楽、理科、社会
+学校行事で好きだった/もう一度やりたい|修学旅行、文化祭、体育祭、合唱コンクール、遠足、マラソン大会
+なりたかった職業の/1日体験してみたい/向いていなさそうな|医者、先生、パイロット、警察官、パティシエ、漫画家、宇宙飛行士
+仕事でいちばん大事だと思う/ほかの人に負けない|スピード、ていねいさ、笑顔、体力、アイデア、時間を守ること
+職場で助かる/自分が当てはまる|気がきく人、おもしろい人、仕事が早い人、お菓子をくれる人、聞き上手な人
+上司にしたい/部下にいたら手を焼きそうな|織田信長、桃太郎、サンタクロース、浦島太郎、名探偵、魔王
+宿題を忘れたときの言い訳に使いたい/先生に通じそうな|いぬが食べた、家に置いてきた、電車で忘れた、風で飛んだ、気づかなかった
+席替えで座りたい/居眠りできそうな|窓ぎわのいちばん後ろ、いちばん前、まん中、ろうか側、好きな人のとなり
+部活に入るなら選びたい/3日でやめそうな|サッカー部、吹奏楽部、美術部、演劇部、柔道部、帰宅部
+休み時間にしていた/いま大人がやったら楽しそうな|ドッジボール、おしゃべり、読書、昼寝、らくがき、早弁
+飲み会や打ち上げでやりたい役の/いてくれると助かる|幹事、もり上げ役、注文係、聞き役、先に帰る人、写真係
+朝がつらいときに効く/試してみたい|冷たい水で洗顔、コーヒー、大音量の音楽、日光、二度寝、ストレッチ
+会議で言われたら怖い/言ってみたい|結論は？、それ必要？、いい質問ですね、一度持ち帰ります、数字で言うと？
+もし副業をするなら選びたい/稼げそうな|占い師、ハンドメイド販売、配達、ゲーム実況、ベビーシッター、農業
+働く条件で大事な/これがあれば残業できる|給料、休みの多さ、人間関係、やりがい、家からの近さ、おやつ
+テスト前にやってしまう/実は効果がありそうな|部屋の掃除、一夜漬け、神頼み、友だちに電話、ノートを清書、あきらめて寝る
+学校にあったらうれしい/実際にあったら入りびたる|食べ放題の食堂、昼寝部屋、温泉、ゲームセンター、コンビニ、足湯
+プレゼンで緊張したときにする/人にすすめられる|深呼吸、手に人と書く、早口で終わらせる、水を飲む、笑ってごまかす
+学校でドキドキした/いま思い出しても緊張する|席替え、通知表、テスト返し、持久走、クラス替え、授業参観
+文房具の中で好きな/なくなると困る|シャープペン、消しゴム、付せん、はさみ、蛍光ペン、ホチキス
+`],
+  travel: ['旅・おでかけ', `
+今すぐ行きたい/住んでみたい/ひとり旅したい|北海道、沖縄、京都、東京、福岡、金沢、長野
+海外で行ってみたい/食べものを目当てに行きたい/言葉で苦労しそうな|フランス、韓国、アメリカ、イタリア、エジプト、オーストラリア、タイ
+旅行の楽しみで大きい/けんかの原因になりそうな|ごはん、景色、宿、買い物、移動時間、計画を立てること
+旅行の乗りもので好きな/長時間でも平気な|新幹線、飛行機、車、船、夜行バス、寝台列車
+旅行カバンに必ず入れる/忘れても何とかなる|充電器、着替え、歯ブラシ、薬、本、お菓子
+お土産でもらってうれしい/自分に買いたい|お菓子、キーホルダー、ご当地ラーメン、地酒、マグネット、謎の置きもの
+泊まりたい/眠れなさそうな|温泉旅館、高級ホテル、カプセルホテル、テント、ツリーハウス、お城
+ドライブで担当したい/まかせたくない|運転手、助手席の案内役、音楽係、お菓子係、後ろで寝る人、割り勘の計算係
+デートでも家族でも楽しめる/雨の日に行きたい|水族館、美術館、映画館、ショッピングモール、温泉、科学館
+絶景で見てみたい/写真より実物がすごそうな|オーロラ、富士山のご来光、グランドキャニオン、ウユニ塩湖、満開の桜、ナイアガラの滝
+海に行ったらしたい/結局やらずに終わりそうな|泳ぐ、砂の城づくり、スイカ割り、昼寝、貝がら拾い、海の家で食べる
+山とキャンプでやりたい/まかせてほしい|たき火、カレーづくり、テント張り、星を見る、釣り、朝のコーヒー
+空港でテンションが上がる/早く着いたらしたい|飛行機を見る、免税店、ラウンジ、ごはん、カートを押す
+温泉に来たらしたい/何回でもしたい|朝風呂、露天風呂、卓球、瓶の牛乳、浴衣で散歩、サウナ
+旅先でハプニングが起きたら困る/あとで笑い話になる|財布を落とす、雨、迷子、寝過ごす、おなかを壊す、宿の予約ちがい
+散歩で寄り道したい/2時間いられる|本屋、コンビニ、公園、古着屋、神社、パン屋、ゲームセンター
+世界遺産・名所で見たい/夜にひとりで行きたくない|ピラミッド、万里の長城、マチュピチュ、タージ・マハル、コロッセオ、モン・サン・ミシェル
+連休の過ごし方で理想の/現実になりそうな|海外旅行、国内旅行、家でごろごろ、実家に帰る、友だちと遊ぶ、片づけ
+旅の仲間にいてほしい/ひとりいれば十分な|計画する人、食べる人、よく笑う人、写真を撮る人、道に強い人、体力がある人
+`],
+  honne: ['性格・本音', `
+言われてうれしい/実際に言われる|おもしろい、やさしい、頭がいい、おしゃれ、頼りになる、センスがある
+人生で大事な/今いちばん欲しい/最後まで手放さない|お金、友だち、健康、時間、恋人、自由
+苦手だと感じる/できれば代わってほしい|早起き、人前で話す、電話、初対面、片づけ、待つこと
+怒りを感じる/自分もやりがちな|約束を忘れる、割り込み、ネタバレ、既読無視、うそをつく、ドタキャン
+怖いと思う/克服したい|高いところ、暗いところ、虫、おばけ、注射、体重計
+ストレス解消に効く/人には見せられない|寝る、食べる、歌う、泣く、買い物、枕をなぐる
+友だちに求める/自分が友だちに与えている|笑い、安心感、秘密を守ること、刺激、時間を守ること、ごはんの誘い
+自慢できる/鍛えたい|記憶力、体力、集中力、想像力、行動力、愛想のよさ
+口ぐせになっている/人に言われるとむっとする|めんどくさい、たしかに、やばい、なるほど、とりあえず、別に
+自分を動かす/やる気が長続きする|ごほうび、締め切り、ほめ言葉、ライバル、怒られること、好奇心
+落ち込んだときにしてほしい/友だちにしてあげたい|話を聞く、そっとしておく、笑わせる、おいしいものをおごる、励ます、一緒に泣く
+うそをついてしまう/ばれない自信がある|年齢、体調、好きなタイプ、今どこにいるか、プレゼントの感想、読んだふり
+気になる見た目の/朝にいちばん時間をかける|髪型、服、肌、靴、におい、爪
+あこがれる性格の/実は自分にもある|堂々としている、だれとでも話せる、おっとり、完ぺき主義、マイペース、負けずぎらい
+なりたいあだ名の/実際に付いたらいやな|社長、師匠、王子、番長、先生、おかん
+おとなになったと感じる/子どもの自分に自慢できる|ひとり暮らし、税金を払う、わさびを食べる、車の運転、敬語を使う、ブラックコーヒー
+夜にひとりで考えてしまう/考えてもしかたない|将来、昔の失敗、宇宙、好きな人、お金、明日のごはん
+ほめられたい部分の/だれにも気づかれていない|気づかい、センス、努力、笑顔、声、字のきれいさ
+緊張する/本番に強い|電話、面接、カラオケの1曲目、写真撮影、スピーチ、くじ引き
+100万円もらえるなら我慢できる/1日でギブアップする|1か月スマホなし、1か月お菓子なし、1週間しゃべらない、3日寝ない、1か月ひとり暮らしの山小屋
+`],
+  kid: ['子どものころ', `
+子どものころ信じていた/今でも少し信じている|サンタクロース、おばけ、流れ星の願いごと、雷さまがへそを取る、てるてる坊主、枕の下の写真
+子どものころ怖かった/今でもちょっと苦手な|夜のトイレ、歯医者、親の本気の怒り、理科室の模型、予防注射、自分の影
+ほしかったおもちゃの/いま買っても遊べる|ラジコン、ブロック、人形、ミニカー、変身ベルト、お絵かきボード
+駄菓子屋で買いたい/遠足のおやつに選ぶ|ラムネ、ガム、スナック菓子、チョコ、グミ、酢こんぶ
+公園で最初に走っていく/大人になっても乗りたい|ブランコ、すべり台、鉄棒、ジャングルジム、シーソー、砂場
+習いごとで楽しそうな/続けておけばよかったと思う|ピアノ、水泳、習字、そろばん、英会話、バレエ、サッカー
+怒られた思い出がありそうな/自分なら許す|つまみ食い、夜ふかし、壁に落書き、宿題を隠す、泥だらけで帰宅
+雨の日の室内あそびで好きな/本気を出してしまう|折り紙、しりとり、積み木、塗り絵、すごろく、腕ずもう
+お年玉の使い道の/親にすすめられそうな|貯金、ゲーム、お菓子、漫画、洋服、友だちと遊ぶ
+昔に戻れたらもう一度したい/今の自分なら泣いてしまいそうな|卒業式、初めての自転車、夏休みの初日、給食の時間、家族旅行
+`],
+  net: ['スマホとネット', `
+スマホから消しても平気な/開いた記憶がないのに開いている|ゲーム、写真、地図、動画、買い物、天気、メモ
+送られてきたら困るメッセージの/既読をつけたくない|「今ひま？」、「ちょっと話がある」、「誰ですか？」、「おぼえてる？」、「お金貸して」、写真1枚だけ
+ネットで自慢したい/つい「いいね」を押す|ごはん、旅行、ペット、自撮り、空、筋肉
+スマホのトラブルで焦る/だれかに助けてほしい|画面が割れる、充電1%、水没、パスワード忘れ、通信制限、写真が消える
+グループの名前にしたい/親に見られたら説明に困る|秘密基地、チーム寝不足、将軍の会、焼き肉評議会、明日から本気
+ビデオ通話で起きたら恥ずかしい/実際にやったことがありそうな|家族が映る、ミュート忘れ、下だけパジャマ、変顔で固まる、おなかが鳴る
+動画の企画でやってみたい/再生数が伸びそうな|24時間生活、大食い、ドッキリ、部屋の公開、早起き1週間、巨大プリンづくり
+パスワードにしてはいけない/実は使っていそうな|誕生日、1234、ペットの名前、好きな食べもの、電話番号
+見られたら恥ずかしい/ロックをかけたい|検索履歴、写真フォルダ、メモ帳、買い物履歴、再生リスト、通話履歴
+スタンプとしてよく使う/上司にも送れそうな|おじぎするくま、爆笑、親指を立てる、号泣、「了解」、謎の踊り
+`],
+  story: ['昔話とファンタジー', `
+友だちになりたい/家に遊びに来たら困る|桃太郎、かぐや姫、浦島太郎、金太郎、一寸法師、鬼
+もらえるならほしい/使い道に困る|打ち出の小づち、玉手箱、きびだんご、ガラスのくつ、魔法のランプ、金の斧
+ヒーローの条件として大事な/自分が持っている|勇気、必殺技、決めぜりふ、仲間、マント、つらい過去
+パーティーを組むなら入れたい/先にやられそうな|剣士、魔法使い、回復役、弓使い、盗賊、踊り子
+住むなら選びたい/家賃が高そうな|魔法の城、海の底の宮殿、お菓子の家、木の上の家、雲の上、小人の家
+魔王の手下になるなら選ぶ/実はやさしそうな|スライム、ガイコツ、ドラゴン、ゴーレム、吸血鬼、ミイラ
+ランプの精に頼みたい/断られそうな|大金、永遠の命、願いを100個に、恋の成就、おいしいごはん、いい天気
+物語の結末で好きな/自分の人生に来てほしい|大団円、どんでん返し、夢でした、旅は続く、涙の別れ、結婚式
+冒険に出るなら持っていきたい/最初の町で売ってしまいそうな|伝説の剣、薬草、魔法の地図、お弁当、光る石、なべのふた
+変身できるなら選びたい/元に戻れなくなったら困る|狼、カエル、巨人、小人、人魚、石像
+`],
+  chaos: ['カオス', `
+強そうな響きの/必殺技の名前にしたい|プリン、ブロッコリー、もんじゃ、ゴルゴンゾーラ、ちゃんちゃん焼き、バームクーヘン
+投げたら飛びそうな/当たったら痛い|こんにゃく、まくら、スリッパ、フランスパン、大根、座布団
+かばんから出てきたら気まずい/説明が難しい|ピーマン1個、知らない人の写真、木彫りのくま、片方だけの靴下、スプーン10本、ひげメガネ
+仲間にしたい謎の人物の/家を教えたくない|語尾が「ござる」の人、ずっと逆立ちの人、名前が毎日変わる人、必ず3分遅れる人、全部歌で返す人
+信用できるメガネの/自分に似合いそうな|金ぶち、星形、片目だけ、鼻ひげ付き、虫めがね、3D用
+トイレの神様に頼みたい/ほかの神様に言うべき|紙の補充、金運、いい出会い、美肌、道案内、明日の晴れ
+剣の代わりに持ちたい/負けても納得できる|ねぎ、傘、ほうき、ごぼう、釣りざお、長いおせんべい
+おばけだったら怖くない/家にいてもいい|洗濯してくれるおばけ、語尾が「にゃ」のおばけ、すぐ泣くおばけ、Wi-Fiが強くなるおばけ、くしゃみだけするおばけ
+世界一になりたい/履歴書に書きたい|じゃんけん、早口言葉、あやとり、つまようじ積み、にらめっこ、昼寝
+銅像になるなら選びたいポーズの/待ち合わせ場所にされそうな|考える人、逆立ち、投げキッス、ガッツポーズ、土下座、寝ころぶ
+変な校則で許せる/先生も守れなさそうな|ろうかはスキップ、語尾に「ぴょん」、給食は無言で笑顔、毎日ぼうし、あいさつは踊り
+新しい国旗のまん中に描きたい/世界に説明しにくい|カニ、おにぎり、ねこの後ろ姿、温泉マーク、じゃがいも、変顔
+しゃべり出したらうるさそうな/仲よくなりたい家電の|炊飯器、掃除機、冷蔵庫、電子レンジ、扇風機、洗濯機
+ラスボスの部屋にあったら気が抜ける/ラスボスが大事にしていそうな|こたつ、ぬいぐるみ、観葉植物、カラオケセット、マッサージチェア、家族写真
+秘密結社の合言葉にしたい/うっかり普段言ってしまいそうな|明日はカレー、右のひじ、雪だるまは二度笑う、おかわり、タコの足は九本
+名字になったらかっこいい/判子を作りたい|龍王院、漆黒、豆腐谷、鬼瓦、銀河、毛布
+お金の代わりになったら困る/財布に入れておきたい|どんぐり、すいか、氷、羽根、おにぎり、くつ下
+地球に来た宇宙人に見せたい/宇宙人が帰ってしまいそうな|満員電車、盆おどり、わさび、ガチャガチャ、ラジオ体操、くしゃみ
+1000個もらったら困る/1000個もらったら配りたい|風船、たまご、金魚、傘、しゃもじ、鈴
+空から降ってきたら楽しい/ニュースになりそうな|わたあめ、ぬいぐるみ、うどん、ピンポン玉、手紙、たこ
+`],
+};
+
+// 全員一致（参加者の名前を並べる）。末尾に「順は？」が付く。
+const NAMES = {
+  n_moshi: ['全員一致・もしも', `
+ゾンビに最初にかまれそうな/無人島で最後まで生き残りそうな/宝くじを当てたらすぐ使い切りそうな/宇宙人と仲よくなれそうな/ホラー映画で最初に消えそうな/ホラー映画で最後まで残りそうな/タイムマシンで帰ってこなそうな/魔王に寝返りそうな/勇者に選ばれそうな/脱獄に成功しそうな/江戸時代でもうまくやれそうな/王様になったら変な法律を作りそうな/超能力を悪用しそうな/透明になっても見つかりそうな/おばけに気づかず話しかけそうな/宇宙船のボタンを勝手に押しそうな/人類の代表に選ばれそうな/銀行強盗のドライバー役が似合う/犯人だったら意外な/名探偵になれそうな/先にアリバイを聞かれそうな/デスゲームで主催者だった/海賊船の船長が似合う/忍者としてやっていけそうな/ロボットだと言われても納得できる/前世が貴族っぽい/前世がねこっぽい/桃太郎のおともになりそうな/無人島で料理長になりそうな/無人島で3日目に泣きそうな/入れ替わっても気づかれなそうな/雪山で寝てしまいそうな/魔法学校で退学になりそうな/未来予知を信じてもらえなそうな/国民的アイドルになれそうな`],
+  n_aru: ['全員一致・あるある', `
+待ち合わせに遅れてきそうな/いちばん朝に弱そうな/スマホの充電がいつも少なそうな/鍵をなくしそうな/部屋がきれいそうな/財布の中がきれいそうな/返信が早い/グループで既読だけつけそうな/旅行の計画を立ててくれそうな/旅行の荷物が多そうな/注文を決めるのが遅い/よくおかわりする/辛いものに強そうな/最後のから揚げを取りそうな/深夜にラーメンを食べていそうな/カラオケで最初に歌いそうな/カラオケで最後までマイクを離さなそうな/写真で目をつぶりそうな/写真を撮るのがうまそうな/電車を乗り過ごしそうな/道に迷いそうな/道をよく聞かれそうな/知らない人とすぐ話せそうな/くしゃみが大きそうな/寝言を言いそうな/寝相が悪そうな/忘れものが多そうな/通販で変なものを買いそうな/積んだままの本やゲームが多そうな/傘を置き忘れそうな/ネタバレをしてしまいそうな/話が長い/笑い声で居場所がわかる/変なダンスを踊れそうな/三日坊主になりそうな`],
+  n_home: ['全員一致・ほめる', `
+困ったときに頼れる/センスがいい/話を聞くのがうまい/いちばんおもしろい/秘密を守ってくれそうな/字がきれいそうな/料理がうまそうな/プレゼント選びがうまそうな/落ち込んだときに電話したい/一緒に旅行したら楽しそうな/子どもに好かれそうな/動物に好かれそうな/先生に向いていそうな/リーダーに向いていそうな/社長になりそうな/本を出したら売れそうな/声がいい/笑顔がすてきな/服のセンスを借りたい/努力を隠していそうな/機転がききそうな/クイズに強そうな/運がよさそうな/本番に強そうな/将来有名になっていそうな/お金の管理がうまそうな/おじいちゃんおばあちゃんに人気が出そうな/ものを直すのがうまそうな/あいさつが気持ちいい/第一印象とちがっていちばん良かった/いるだけで場が明るくなる/実はいちばんやさしい/説明がわかりやすい/弟子入りしたい/一日だけなってみたい`],
+  n_koi: ['全員一致・恋と本音', `
+恋をしたらすぐ顔に出そうな/好きな人に素直になれなそうな/一目ぼれしやすそうな/手紙で告白しそうな/サプライズがうまそうな/サプライズの計画をばらしてしまいそうな/恋人の前だけ甘えそうな/恋バナでいちばん盛り上がる/失恋を引きずりそうな/モテていることに気づいていなそうな/結婚式で泣きそうな/結婚式のスピーチを頼みたい/記念日を忘れそうな/記念日を細かく覚えていそうな/恋人の自慢をしそうな/既読がつくまで何度も見そうな/デートの計画がきっちりしていそうな/遠距離恋愛でも平気そうな/恋愛相談をしたい/恋愛相談をしても解決しなそうな/怒らせたらいちばん怖い/けんかしてもすぐ忘れそうな/先にあやまりそうな/涙もろい/負けずぎらいな/実はさびしがりやな/うそがすぐばれる/ポーカーフェイスな/ひとりの時間が必要そうな/いちばん秘密が多そうな`],
+};
+
+const build = (raw, kind) => Object.entries(raw).flatMap(([pack, [, body]]) =>
+  body.trim().split('\n').flatMap((line, li) => {
+    const [qs, items] = line.split('|');
+    return qs.split('/').map((q, qi) => ({
+      id: `${pack}-${li}-${qi}`, set: kind === 'names' ? `${pack}-${qi}` : `${pack}-${li}`, pack, kind,
+      q: q + '順は？', ...(items ? { items: items.split('、') } : {}),
+    }));
+  }));
+
+const PROMPTS = [...build(RAW, 'words'), ...build(NAMES, 'names')];
+const PACKS = [
+  ...Object.entries(RAW).map(([id, [name]]) => ({ id, name, kind: 'words' })),
+  ...Object.entries(NAMES).map(([id, [name]]) => ({ id, name: name.replace('全員一致・', ''), kind: 'names' })),
+].map(p => ({ ...p, count: PROMPTS.filter(x => x.pack === p.id).length }));
+
+// ルール本体。画面も通信も知らない。サーバーと「1台で回す」の両方がこれを使う。
+
+const LIMITS = { players: 8, name: 10, q: 40, item: 20, custom: 60, reroll: 3 };
+const TIERS = ['S', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const PERFECT_BONUS = 2;
+class GameError extends Error {}
+const no = msg => { throw new GameError(msg); };
+
+// 見えない文字・制御文字を消して、長さをそろえる
+const clean = (v, max) => [...String(v ?? '').normalize('NFC')
+  .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, max).join('');
+
+function shuffle(a, rand) {
+  const r = [...a];
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+
+// 自作のお題を検証する。ことばを書かないものは「全員一致」用。
+function checkPrompt(p) {
+  p ??= {};
+  const q = clean(p.q, LIMITS.q);
+  if (q.length < 2) no('お題を書いてください');
+  if (p.kind === 'names') return { kind: 'names', q };
+  const items = (Array.isArray(p.items) ? p.items : []).slice(0, 12).map(x => clean(x, LIMITS.item)).filter(Boolean);
+  if (new Set(items).size !== items.length) no('同じことばが2つあります');
+  if (items.length < 5) no('ことばを5つ書いてください');
+  return { kind: 'words', q, items };
+}
+
+const defaultSettings = () => ({
+  mode: 'guess', laps: 1, questions: 5, range: 'all', timer: 0, customFirst: true,
+  packs: PACKS.map(p => p.id),
+});
+
+function createGame() {
+  return { phase: 'lobby', players: [], host: null, settings: defaultSettings(), custom: [], used: [], round: null, history: [], no: 0, streak: 0, best: 0, seq: 0 };
+}
+
+const active = s => s.players.filter(p => !p.left);
+const byId = (s, id) => s.players.find(p => p.id === id);
+const minPlayers = mode => mode === 'unison' ? 3 : 2;
+
+function addPlayer(s, id, rawName) {
+  const name = clean(rawName, LIMITS.name);
+  if (!name) no('名前を入れてください');
+  if (active(s).length >= LIMITS.players) no(`この部屋は${LIMITS.players}人でいっぱいです`);
+  if (active(s).some(p => p.name === name)) no('同じ名前の人がいます。少し変えてください');
+  const usedFaces = new Set(active(s).map(p => p.face));
+  const face = [...Array(LIMITS.players).keys()].find(i => !usedFaces.has(i));
+  const p = { id, name, face, score: 0, mains: 0, left: false };
+  s.players.push(p);
+  s.host ??= id;
+  return p;
+}
+
+function removePlayer(s, id, ctx) {
+  const p = byId(s, id);
+  if (!p || p.left) return;
+  if (s.phase === 'lobby') s.players = s.players.filter(x => x !== p); else p.left = true;
+  if (s.host === id) s.host = active(s)[0]?.id ?? null;
+  const r = s.round;
+  if (s.phase === 'rank' && r) {
+    if (!r.orders[id]) r.members = r.members.filter(x => x !== id);
+    if (active(s).length < minPlayers(s.settings.mode)) return finish(s);
+    if (r.main === id && !r.orders[id]) { s.no--; return beginRound(s, ctx); }
+    if (r.members.length < 2) { s.no--; if (r.main) byId(s, r.main).mains--; return beginRound(s, ctx); }
+    maybeReveal(s);
+  }
+}
+
+function draw(s, ctx) {
+  const kind = s.settings.mode === 'unison' ? 'names' : 'words';
+  const mine = s.custom.filter(p => p.kind === kind && !s.used.includes(p.id));
+  const deck = PROMPTS.filter(p => p.kind === kind && s.settings.packs.includes(p.pack));
+  let pool = deck.filter(p => !s.used.includes(p.id));
+  // 同じことばの組が続かないよう、まだ出ていない組を先に使う
+  const fresh = pool.filter(p => !s.used.some(u => u.startsWith(p.set + '-')));
+  if (fresh.length && kind === 'words') pool = fresh;
+  if (mine.length && (s.settings.customFirst || !pool.length)) pool = mine; else pool = [...pool, ...mine];
+  if (!pool.length) { // 出しつくしたら最初から
+    s.used = [];
+    pool = [...deck, ...s.custom.filter(p => p.kind === kind)];
+  }
+  if (!pool.length) no('選んだパックにお題がありません');
+  const p = pool[Math.floor(ctx.rand() * pool.length)];
+  s.used.push(p.id);
+  const out = { q: p.q, pack: p.pack ?? null, by: p.byName ?? null };
+  if (kind === 'names') {
+    const ps = shuffle(active(s), ctx.rand);
+    return { ...out, items: ps.map(x => x.name), faces: ps.map(x => x.face) };
+  }
+  return { ...out, items: shuffle(shuffle(p.items, ctx.rand).slice(0, 5), ctx.rand) };
+}
+
+function beginRound(s, ctx) {
+  const st = s.settings, who = active(s);
+  if (who.length < minPlayers(st.mode)) return finish(s);
+  let main = null;
+  if (st.mode === 'guess') {
+    const least = Math.min(...who.map(p => p.mains));
+    if (least >= st.laps) return finish(s);
+    const m = who.find(p => p.mains === least);
+    m.mains++; main = m.id;
+  } else if (s.no >= st.questions) return finish(s);
+  s.no++;
+  s.phase = 'rank';
+  const prompt = draw(s, ctx);
+  const n = prompt.items.length;
+  const slots = st.mode === 'guess' ? 5 : st.range === 'top1' ? 1 : st.range === 'top3' ? Math.min(3, n) : n;
+  s.round = { key: ++s.seq, main, prompt, slots, members: who.map(p => p.id), orders: {}, drafts: {}, shown: 0, rerolls: 0,
+    deadline: st.timer ? ctx.now() + st.timer * 1000 : null };
+}
+
+function finish(s) {
+  s.round = null;
+  s.phase = s.history.length ? 'end' : 'lobby';
+  if (s.phase === 'lobby') resetScores(s);
+}
+function resetScores(s) {
+  s.players = active(s);
+  for (const p of s.players) { p.score = 0; p.mains = 0; }
+  s.history = []; s.no = 0; s.streak = 0; s.best = 0; s.round = null;
+}
+
+const checkOrder = (r, o, partial) => {
+  if (!Array.isArray(o) || o.length !== r.slots) no('並びが正しくありません');
+  const f = o.filter(x => x !== null);
+  if (!partial && f.length !== o.length) no('まだ空いている段があります');
+  if (f.some(x => !Number.isInteger(x) || x < 0 || x >= r.prompt.items.length) || new Set(f).size !== f.length) no('並びが正しくありません');
+  return [...o];
+};
+function maybeReveal(s) {
+  const r = s.round;
+  if (r.members.every(id => r.orders[id])) { s.phase = 'reveal'; r.deadline = null; r.drafts = {}; }
+}
+
+// 待たずに進める。並べかけの段はそのまま、空いた段は残りのことばで埋める
+function forceSubmit(s) {
+  const r = s.round;
+  if (s.phase !== 'rank') return;
+  for (const id of r.members) if (!r.orders[id]) {
+    const o = r.drafts[id] ?? Array(r.slots).fill(null);
+    const rest = r.prompt.items.map((_, i) => i).filter(i => !o.includes(i));
+    r.orders[id] = o.map(x => x ?? rest.shift());
+  }
+  maybeReveal(s);
+}
+
+const same = (a, b) => a.filter((x, i) => x === b[i]).length;
+const roundSame = r => r.members.every(id => same(r.orders[id], r.orders[r.members[0]]) === r.slots);
+
+function commit(s) {
+  const r = s.round;
+  if (r.main) {
+    for (const id of r.members) if (id !== r.main) {
+      const h = same(r.orders[id], r.orders[r.main]);
+      byId(s, id).score += h + (h === r.slots ? PERFECT_BONUS : 0);
+    }
+  } else {
+    s.streak = roundSame(r) ? s.streak + 1 : 0;
+    s.best = Math.max(s.best, s.streak);
+  }
+  s.history.push({ main: r.main, q: r.prompt.q, slots: r.slots, orders: r.orders, ok: !r.main && roundSame(r) });
+}
+
+function act(s, pid, a, ctx) {
+  const me = byId(s, pid), r = s.round, host = s.host === pid;
+  if (!me || me.left) no('この部屋に参加していません');
+  const need = ph => s.phase === ph || no('もう次に進んでいます');
+  const hostOnly = () => host || no('これは部屋主だけができます');
+  switch (a?.type) {
+    case 'settings': {
+      need('lobby'); hostOnly();
+      const v = a.settings ?? {}, st = s.settings;
+      const pick = (k, list) => { if (k in v) list.includes(v[k]) ? st[k] = v[k] : no('設定が正しくありません'); };
+      pick('mode', ['guess', 'unison']); pick('laps', [1, 2, 3]); pick('questions', [3, 5, 10, 20]);
+      pick('range', ['all', 'top3', 'top1']); pick('timer', [0, 60, 90, 180]); pick('customFirst', [true, false]);
+      if (Array.isArray(v.packs)) st.packs = PACKS.map(p => p.id).filter(id => v.packs.includes(id));
+      return;
+    }
+    case 'addCustom': {
+      need('lobby');
+      const list = (Array.isArray(a.prompts) ? a.prompts : []).slice(0, LIMITS.custom).map(checkPrompt);
+      for (const p of list) {
+        if (s.custom.some(c => c.q === p.q && c.by === pid)) continue;
+        if (s.custom.length >= LIMITS.custom) no(`持ち寄れるお題は部屋で${LIMITS.custom}個までです`);
+        s.custom.push({ ...p, id: `c${++s.seq}-0`, set: `c${s.seq}`, by: pid, byName: me.name });
+      }
+      return;
+    }
+    case 'removeCustom': need('lobby'); s.custom = s.custom.filter(c => !(c.id === a.id && c.by === pid)); return;
+    case 'start':
+      need('lobby'); hostOnly();
+      if (active(s).length < minPlayers(s.settings.mode)) no(`${minPlayers(s.settings.mode)}人から遊べます`);
+      resetScores(s); return beginRound(s, ctx);
+    case 'draft': // 古い問いへの途中経過は捨てる
+      if (s.phase === 'rank' && a.key === r.key && r.members.includes(pid) && !r.orders[pid]) r.drafts[pid] = checkOrder(r, a.order, true);
+      return;
+    case 'submit':
+      need('rank');
+      if (a.key !== r.key) no('お題が変わりました');
+      if (!r.members.includes(pid)) no('次のお題から参加できます');
+      if (r.orders[pid]) no('もう決定しています');
+      r.orders[pid] = checkOrder(r, a.order); return maybeReveal(s);
+    case 'undo':
+      need('rank'); if (r.orders[pid]) { r.drafts[pid] = r.orders[pid]; delete r.orders[pid]; } return;
+    case 'reroll': {
+      need('rank');
+      if (r.main ? r.main !== pid : !host) no('お題を変えられるのは主役だけです');
+      if (Object.keys(r.orders).length) no('もう決定した人がいるので変えられません');
+      if (r.rerolls >= LIMITS.reroll) no(`お題を変えられるのは${LIMITS.reroll}回までです`);
+      const prompt = draw(s, ctx);
+      Object.assign(r, { key: ++s.seq, prompt, drafts: {}, rerolls: r.rerolls + 1, deadline: s.settings.timer ? ctx.now() + s.settings.timer * 1000 : null });
+      if (!r.main) { r.members = active(s).map(p => p.id); if (s.settings.range === 'all') r.slots = prompt.items.length; }
+      return;
+    }
+    case 'force': need('rank'); hostOnly(); return forceSubmit(s);
+    case 'reveal':
+      need('reveal'); if (!host && r.main !== pid) no('めくるのは主役か部屋主です');
+      if (a.shown !== r.shown || r.shown >= r.slots) return; // 二度押し・同時押し
+      if (++r.shown === r.slots) commit(s);
+      return;
+    case 'next':
+      need('reveal'); if (!host && r.main !== pid) no('進めるのは主役か部屋主です');
+      if (r.shown < r.slots) no('まだ全部めくっていません');
+      return beginRound(s, ctx);
+    case 'finish':
+      hostOnly(); if (s.phase !== 'rank' && s.phase !== 'reveal') return;
+      return finish(s);
+    case 'lobby': need('end'); hostOnly(); s.phase = 'lobby'; return resetScores(s);
+    case 'kick': hostOnly(); if (a.id === pid) no('自分は外せません'); return removePlayer(s, a.id, ctx);
+    default: no('知らない操作です');
+  }
+}
+
+// その人に見せてよいものだけを渡す。ほかの人の並びは、めくった段だけ。
+function viewFor(s, pid) {
+  const r = s.round;
+  const v = {
+    phase: s.phase, host: s.host, me: pid, no: s.no, streak: s.streak, best: s.best, settings: s.settings,
+    players: s.players.map(({ id, name, face, score, left }) => ({ id, name, face, score, left })),
+    total: s.settings.mode === 'guess' ? active(s).length * s.settings.laps : s.settings.questions,
+    custom: { counts: s.custom.reduce((m, c) => (m[c.by] = (m[c.by] ?? 0) + 1, m), {}), mine: s.custom.filter(c => c.by === pid).map(({ id, q, kind }) => ({ id, q, kind })), words: s.custom.filter(c => c.kind === 'words').length, names: s.custom.filter(c => c.kind === 'names').length },
+  };
+  if (r) {
+    v.round = { key: r.key, main: r.main, prompt: r.prompt, slots: r.slots, members: r.members, done: Object.keys(r.orders), shown: r.shown,
+      deadline: r.deadline, rerolls: LIMITS.reroll - r.rerolls, mine: r.orders[pid] ?? null, draft: r.drafts[pid] ?? null, rows: [] };
+    if (s.phase === 'reveal') for (let pos = r.slots - 1; pos >= r.slots - r.shown; pos--) {
+      const votes = Object.fromEntries(r.members.map(id => [id, r.orders[id][pos]]));
+      const uniq = new Set(Object.values(votes)).size === 1;
+      v.round.rows.push({ pos, answer: r.main ? votes[r.main] : null, votes, same: uniq });
+    }
+    if (s.phase === 'reveal' && r.shown === r.slots) v.round.ok = !r.main && roundSame(r);
+  }
+  if (s.phase === 'end') v.result = results(s);
+  return v;
+}
+
+// 2つの並びの近さ（0〜1）。同じ段の数と、段のずれの小ささを半分ずつ見る
+function closeness(a, b) {
+  const n = a.length, all = new Set([...a, ...b]);
+  const at = (o, x) => { const i = o.indexOf(x); return i < 0 ? n : i; };
+  let d = 0; for (const x of all) d += Math.abs(at(a, x) - at(b, x));
+  const worst = all.size > n ? n * (n + 1) : Math.max(1, Math.floor(n * n / 2));
+  return 0.5 * same(a, b) / n + 0.5 * Math.max(0, 1 - d / worst);
+}
+
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+
+function results(s) {
+  const ps = s.players, awards = [];
+  const nameOf = id => byId(s, id)?.id;
+  // その賞にふさわしい人が全員並んでしまうときは出さない
+  const award = (title, why, stat, dir = 1) => {
+    const list = ps.map(p => [p.id, stat[p.id]]).filter(([, v]) => v !== undefined);
+    if (list.length < 2) return;
+    const top = Math.max(...list.map(([, v]) => v * dir)) * dir;
+    const ids = list.filter(([, v]) => Math.abs(v - top) < 1e-9).map(([id]) => nameOf(id));
+    if (ids.length < list.length) awards.push({ title, why: why(top), ids });
+  };
+  const per = fn => Object.fromEntries(ps.map(p => [p.id, fn(p.id)]).filter(([, a]) => a?.length).map(([k, a]) => [k, mean(a)]));
+  const pct = v => Math.round(v * 100) + '%';
+  const pairs = {};
+  const addPair = (a, b, v) => { const k = [a, b].sort().join('|'); (pairs[k] ??= []).push(v); };
+
+  if (s.settings.mode === 'guess') {
+    const guesses = s.history.flatMap(h => Object.keys(h.orders).filter(id => id !== h.main).map(id => {
+      const g = h.orders[id], ans = h.orders[h.main];
+      return { id, main: h.main, hit: same(g, ans) / h.slots, close: closeness(g, ans), top: +(g[0] === ans[0]) };
+    }));
+    guesses.forEach(g => addPair(g.id, g.main, g.close));
+    award('名探偵賞', v => `的中率 ${pct(v)}。人の心が読めている`, per(id => guesses.filter(g => g.id === id).map(g => g.hit)));
+    award('ミステリアス賞', v => `読まれた率はたった ${pct(v)}。何を考えているかわからない`, per(id => guesses.filter(g => g.main === id).map(g => g.hit)), -1);
+    award('まるみえ賞', v => `読まれた率 ${pct(v)}。考えていることが顔に出ている`, per(id => guesses.filter(g => g.main === id).map(g => g.hit)));
+    award('1位ハンター賞', v => `いちばん上の段を ${pct(v)} で的中`, per(id => guesses.filter(g => g.id === id).map(g => g.top)));
+    award('迷探偵賞', () => '予想がいちばん遠くまで飛んでいった', per(id => guesses.filter(g => g.id === id).map(g => g.close)), -1);
+  } else {
+    const agree = {};
+    for (const h of s.history) {
+      const ids = Object.keys(h.orders);
+      ids.forEach((a, i) => ids.slice(i + 1).forEach(b => {
+        const c = closeness(h.orders[a], h.orders[b]);
+        addPair(a, b, c); (agree[a] ??= []).push(c); (agree[b] ??= []).push(c);
+      }));
+    }
+    award('みんなの代弁者賞', v => `みんなとの近さ ${pct(v)}。この人に聞けばだいたい合う`, per(id => agree[id]));
+    award('わが道賞', v => `みんなとの近さ ${pct(v)}。ひとりだけ別の世界を見ている`, per(id => agree[id]), -1);
+  }
+  const ranked = Object.entries(pairs).map(([k, v]) => ({ ids: k.split('|'), rate: Math.round(mean(v) * 100) })).sort((a, b) => b.rate - a.rate);
+  return { awards, pair: ranked[0] ?? null, pairs: ranked, rounds: s.history.length, cleared: s.history.filter(h => h.ok).length };
+}
+
+// 画面。オンライン（サーバーの状態を受け取る）と、1台で回す（この端末で engine を動かす）で同じ画面を使う。
+
+const SINGLE = !!window.YOMI_SINGLE; // サーバーのない1ファイル版
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('yomi.' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('yomi.' + k) : localStorage.setItem('yomi.' + k, JSON.stringify(v)); } catch { /* 保存できなくても遊べる */ } },
+};
+
+// ───────── キャラクター
+const FACES = [
+  ['#e63946', 'M50 8C76 6 94 26 92 52S74 94 48 93 6 74 8 48 26 9 50 8Z'],
+  ['#2f6fde', 'M18 16Q50 4 82 16 96 50 84 86 50 98 16 86 4 50 18 16Z'],
+  ['#2f9e68', 'M50 6C62 6 66 20 78 24S96 40 93 54 84 74 76 84 60 94 50 94 30 92 22 82 6 66 7 52 14 32 24 24 38 6 50 6Z'],
+  ['#f3722c', 'M50 7Q66 9 76 30T93 74Q92 94 50 94T7 74Q10 50 24 30T50 7Z'],
+  ['#7a4fe0', 'M12 34Q14 6 34 14 50 24 66 14 86 6 88 34 98 62 82 82 66 94 50 94T18 82Q2 62 12 34Z'],
+  ['#e85d9e', 'M50 12C64 2 78 10 80 24 96 30 98 48 88 58 92 76 80 90 64 86 54 98 38 96 32 84 14 84 4 68 12 54 2 38 14 22 28 24 32 10 42 6 50 12Z'],
+  ['#1797a6', 'M50 5C70 5 86 24 86 48 86 70 94 80 92 94 82 98 78 88 70 88S58 97 50 97 38 88 30 88 18 98 8 94C6 80 14 70 14 48 14 24 30 5 50 5Z'],
+  ['#8a5a34', 'M20 28Q10 10 26 10 38 12 40 18 50 14 60 18 62 12 74 10 90 10 80 28 94 44 92 62 88 92 50 92T8 62Q6 44 20 28Z'],
+];
+const MOUTH = { smile: 'M38 62Q50 76 62 62', o: 'M50 60a6 7 0 1 0 .1 0Z', flat: 'M40 66H60', wow: 'M36 60H64Q62 80 50 80T36 60Z' };
+function face(i, size = 32, mood = 'smile') {
+  const [c, d] = FACES[i % FACES.length], y = mood === 'flat' ? 48 : 45, open = mood === 'o' || mood === 'wow';
+  return `<svg class="face" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill="${c}"/><path d="M20 40Q26 20 44 17" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/><circle cx="35" cy="${y}" r="9" fill="#fff"/><circle cx="65" cy="${y}" r="9" fill="#fff"/><circle cx="37" cy="${y + 1}" r="4.500" fill="#2b1a3d"/><circle cx="67" cy="${y + 1}" r="4.500" fill="#2b1a3d"/><path d="${MOUTH[mood]}" fill="${open ? '#2b1a3d' : 'none'}" stroke="#2b1a3d" stroke-width="${open ? 0 : 5}" stroke-linecap="round"/></svg>`;
+}
+
+// ───────── 音（その場で作る短い音）
+let audio, muted = store.get('muted', false);
+function beep(...notes) {
+  if (muted) return;
+  try {
+    audio ??= new AudioContext(); audio.resume();
+    for (const [f, at = 0, len = .14] of notes) {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+    }
+  } catch { /* 音が出せない端末 */ }
+}
+
+// ───────── 状態
+let screen = 'home', view = null, session = null, stream = null, offline = false, clock = 0;
+let local = null;             // { game, ready: いま端末を持っている人 }
+let arr = { key: null, order: [], slot: null };
+let heard = '';               // 音を鳴らし終えた段
+const params = SINGLE ? new URLSearchParams() : new URLSearchParams(location.search);
+const form = { name: store.get('name', ''), code: (params.get('room') ?? '').slice(0, 5).toUpperCase(), names: store.get('names', ['', '', '']) };
+let myPacks = store.get('packs', []), openPack = null;
+
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200); }
+async function api(name, body) {
+  let res;
+  try { res = await fetch('/api/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch { throw new GameError('通信できませんでした。電波を確かめてください'); }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new GameError(j.error ?? 'うまくいきませんでした');
+  return j;
+}
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { if (!(e instanceof GameError)) console.error(e); toast(e instanceof GameError ? e.message : 'うまくいきませんでした'); } };
+
+// ───────── 進行役
+const ctx = { rand: Math.random, now: Date.now };
+const P = id => view.players.find(p => p.id === id) ?? { name: '？', face: 0 };
+const isHost = () => view.host === view.me;
+const who = (id, size = 28, mood) => `<span class="who">${face(P(id).face, size, mood)}${esc(P(id).name)}</span>`;
+
+function connect(s) {
+  session = s; store.set('session', s);
+  if (location.search !== '?room=' + s.code) history.replaceState(null, '', '?room=' + s.code);
+  stream?.close();
+  const es = stream = new EventSource(`/api/events?code=${s.code}&token=${s.token}`);
+  es.onmessage = e => { offline = false; view = JSON.parse(e.data); clock = view.now - Date.now(); screen = 'game'; render(); };
+  es.addEventListener('gone', () => { quit(); toast('部屋から出ました'); });
+  es.onerror = () => {
+    if (es !== stream) return;
+    if (es.readyState !== EventSource.CLOSED) { offline = true; return render(); }
+    // 部屋が無いのか、サーバーが一時的に落ちているのかを確かめる
+    setTimeout(async () => {
+      if (es !== stream) return;
+      try {
+        const r = await fetch(`/api/act`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: s.code, token: s.token, action: { type: 'draft' } }) });
+        if (r.status === 404) { quit(); return toast('この部屋はもうありません'); }
+      } catch { /* つながらない。下でやり直す */ }
+      connect(s);
+    }, 1500);
+  };
+}
+function quit() {
+  stream?.close(); stream = null; session = null; view = null; local = null; offline = false; screen = 'home';
+  store.set('session', null); store.set('local', null);
+  if (!SINGLE) history.replaceState(null, '', location.pathname);
+  render();
+}
+const send = guard(async (action, as) => {
+  if (session) return void await api('act', { code: session.code, token: session.token, action });
+  const next = structuredClone(local.game);
+  act(next, as ?? view.me, action, ctx);
+  local.game = next; syncLocal();
+});
+// 1台のとき、いま端末を持つべき人：主役が先、あとは参加順
+function syncLocal() {
+  const g = local.game, r = g.round;
+  let turn = null;
+  if (g.phase === 'rank') { const wait = r.members.filter(id => !r.orders[id]); turn = wait.includes(r.main) ? r.main : wait[0]; }
+  if (local.ready !== turn) local.ready = null;
+  local.turn = turn;
+  view = viewFor(g, turn ?? g.host);
+  store.set('local', { game: g }); screen = 'game'; render();
+}
+
+// ───────── 画面
+const T = i => `style="--c:var(--t${i})"`;
+const seg = (key, val, opts, on = true) => `<div class="seg" role="group">${opts.map(([v, t]) => `<button data-act="set" data-k="${key}" data-v='${JSON.stringify(v)}' aria-pressed="${v === val}" ${on ? '' : 'disabled'}>${t}</button>`).join('')}</div>`;
+
+function homeView() {
+  const demo = [['ヘリコプター', 2, 'wow'], ['戦車', 1, 'smile'], ['バス', 3, 'smile'], ['馬', 5, 'o'], ['自転車', 4, 'flat']];
+  return `<div class="home">
+  <div class="stack">
+    <div><h1>よみティア</h1><p class="lead">友だちがつけた順位、当てられる？</p></div>
+    ${SINGLE ? '' : `<form class="card stack" data-form="join">
+      <label for="name">あなたの名前</label><input type="text" id="name" data-f="name" maxlength="${LIMITS.name}" value="${esc(form.name)}" autocomplete="nickname" placeholder="例：たろう">
+      ${form.code && params.get('room') ? '' : `<button type="button" class="btn go wide" data-act="create">部屋をつくる</button>`}
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="code" aria-label="部屋コード" data-f="code" maxlength="5" value="${esc(form.code)}" placeholder="部屋コード" autocapitalize="characters" autocomplete="off"><button class="btn main" style="white-space:nowrap">入る</button></div>
+    </form>`}
+    <button class="btn wide ${SINGLE ? 'go' : ''}" data-act="go" data-v="local">1台のスマホを回して遊ぶ</button>
+    <div class="row"><button class="btn small grow" data-act="go" data-v="packs">お題をつくる</button>${SINGLE ? '' : '<button class="btn small grow" data-act="go" data-v="plaza">お題ひろば</button>'}<button class="btn small grow" data-act="rules">遊びかた</button></div>
+  </div>
+  <div class="poster" aria-label="遊びの例"><p class="q">ゾンビ発生時に乗りたい順は？</p><div class="board">${demo.map(([w, f, m], i) => `<div class="tier"><b ${T(i)}>${TIERS[i]}</b><div class="in"><span class="word" style="box-shadow:none;background:none;padding:0">${w}</span></div>${face(f, 58, m)}<span style="width:14px"></span></div>`).join('')}</div></div>
+  </div>
+  <section class="how"><div><h3>主役がこっそり並べる</h3><p>5つの言葉をSからDへ。正解を決めるのは主役です。</p></div><div><h3>なりきって予想する</h3><p>あの人ならどう並べる？知識も反射神経もいりません。</p></div><div><h3>下の段からめくる</h3><p>${PROMPTS.length}のお題で、「なんでそれが1位？」が始まります。</p></div></section>`;
+}
+
+function localView() {
+  return `<div class="play"><h2>だれが遊ぶ？</h2><form class="card stack" data-form="local">
+  ${form.names.map((n, i) => `<div class="row" style="flex-wrap:nowrap">${face(i, 40)}<input type="text" id="n${i}" aria-label="${i + 1}人目の名前" data-n="${i}" maxlength="${LIMITS.name}" value="${esc(n)}" placeholder="${i + 1}人目の名前" autocomplete="off">${form.names.length > 2 ? `<button type="button" class="link" data-act="delname" data-v="${i}" aria-label="${i + 1}人目を消す">消す</button>` : ''}</div>`).join('')}
+  ${form.names.length < LIMITS.players ? '<button type="button" class="btn small" data-act="addname">人を増やす</button>' : ''}
+  <button class="btn go">次へ</button></form>
+  <p>並べる番の人にスマホを手渡しながら進めます。全員一致は3人から遊べます。</p></div>`;
+}
+
+function lobbyView() {
+  const s = view.settings, h = isHost(), n = view.players.length, need = minPlayers(s.mode), link = session && `${location.origin}/?room=${session.code}`;
+  const packs = PACKS.filter(p => p.kind === (s.mode === 'unison' ? 'names' : 'words'));
+  const cnt = packs.filter(p => s.packs.includes(p.id)).reduce((a, p) => a + p.count, 0), mine = s.mode === 'unison' ? view.custom.names : view.custom.words;
+  return `<div class="lobby"><div class="stack">
+  ${session ? `<div class="card stack"><div><small>部屋コード</small><p class="code">${esc(session.code)}</p></div><button class="btn main" data-act="invite" data-v="${esc(link)}">招待リンクを送る</button></div>` : ''}
+  <div class="card"><h3>参加者 ${n}人</h3><ul class="list">${view.players.map(p => `<li>${who(p.id, 40)}<span class="grow"></span>${p.id === view.host && session ? '<small>部屋主</small>' : ''}${session && !view.online.includes(p.id) ? '<small>接続待ち</small>' : ''}${h && session && p.id !== view.me ? `<button class="link" data-act="kick" data-v="${p.id}">外す</button>` : ''}</li>`).join('')}</ul></div>
+  <div class="card stack"><h3>お題を持ち寄る</h3><p>${view.custom.words + view.custom.names ? `いま${view.custom.words + view.custom.names}個のお題が集まっています。中身は出題されるまでのお楽しみ。` : 'いつものメンバーにしか通じないお題を入れられます。'}</p>
+    <div class="row"><button class="btn small" data-act="bring">お題を入れる</button>${view.custom.mine.length ? `<button class="btn small" data-act="mine">自分のお題を見る（${view.custom.mine.length}）</button>` : ''}</div></div>
+  </div>
+  <div class="card stack"><div class="modes">
+    <button data-act="set" data-k="mode" data-v='"guess"' aria-pressed="${s.mode === 'guess'}" ${h ? '' : 'disabled'}><b>順位あて</b><small>主役のティア表を当てる</small></button>
+    <button data-act="set" data-k="mode" data-v='"unison"' aria-pressed="${s.mode === 'unison'}" ${h ? '' : 'disabled'}><b>全員一致</b><small>参加者の名前を並べて、答えをそろえる</small></button></div>
+  ${s.mode === 'guess' ? `<div><p><b>主役の回数</b></p>${seg('laps', s.laps, [[1, 'ひとり1回'], [2, '2回'], [3, '3回']], h)}</div>`
+      : `<div><p><b>問題の数</b></p>${seg('questions', s.questions, [[3, '3問'], [5, '5問'], [10, '10問'], [20, '20問']], h)}</div><div><p><b>そろえる範囲</b></p>${seg('range', s.range, [['all', '全員の順位'], ['top3', '3位まで'], ['top1', '1位だけ']], h)}</div>`}
+  ${session ? `<div><p><b>制限時間</b></p>${seg('timer', s.timer, [[0, 'なし'], [60, '60秒'], [90, '90秒'], [180, '3分']], h)}</div>` : ''}
+  <div><p><b>お題のパック</b> <small>${cnt}問${mine ? `＋持ち寄り${mine}問` : ''}</small></p><div class="seg">${packs.map(p => `<button data-act="pack" data-v="${p.id}" aria-pressed="${s.packs.includes(p.id)}" ${h ? '' : 'disabled'}>${p.name}</button>`).join('')}</div></div>
+  ${mine ? `<div><p><b>持ち寄ったお題</b></p>${seg('customFirst', s.customFirst, [[true, '先に出す'], [false, 'まぜて出す']], h)}</div>` : ''}
+  ${h ? `<button class="btn go" data-act="start" ${n < need || !(cnt + mine) ? 'disabled' : ''}>${n < need ? `あと${need - n}人で始められます` : cnt + mine ? 'はじめる' : 'パックを選んでください'}</button>` : `<p>${esc(P(view.host).name)}さんが始めるのを待っています。</p>`}</div></div>`;
+}
+
+const label = (i, n) => n > 5 ? i + 1 : TIERS[i];
+const wordHtml = (r, i) => (r.prompt.faces ? face(r.prompt.faces[i], 30) : '') + esc(r.prompt.items[i]);
+const from = r => r.prompt.by && session ? `${esc(r.prompt.by)}さんのお題` : r.prompt.by ? '持ち寄りのお題' : PACKS.find(p => p.id === r.prompt.pack)?.name ?? '';
+const count = () => view.settings.mode === 'guess' ? `${view.no}問目／全${Math.max(view.total, view.no)}問` : `${view.no}問目／全${view.total}問　連続${view.streak}`;
+
+function rankView() {
+  const r = view.round, main = r.main === view.me, lead = r.main ? main : (session ? isHost() : !r.done.length);
+  if (!session && local.ready !== local.turn) return `<div class="hand">${face(P(local.turn).face, 150)}<h1>${esc(P(local.turn).name)}さんに<br>渡してください</h1><p>${main ? 'あなたが主役。だれにも見せずに並べます。' : 'ほかの人は画面を見ないでください。'}</p><button class="btn go" data-act="ready">受け取った</button></div>`;
+  if (arr.key !== r.key + view.me) arr = { key: r.key + view.me, order: r.draft ?? Array(r.slots).fill(null), slot: null };
+  const joined = r.members.includes(view.me), full = arr.order.every(x => x !== null);
+  const rest = r.prompt.items.map((_, i) => i).filter(i => !arr.order.includes(i));
+  const order = r.mine ?? arr.order;
+  const role = !r.main ? '<span class="who">みんなと同じ答えをめざして並べる</span>' : main ? `<span class="who">${face(P(view.me).face, 34)}あなたが主役。本音で並べる</span>` : `<span class="who">${face(P(r.main).face, 34)}${esc(P(r.main).name)}さんになりきって予想</span>`;
+  return `<div class="play"><div class="meta"><span>${count()}</span>${r.deadline ? '<span class="timer" id="timer"></span>' : ''}<span>${from(r)}</span></div>
+  <div class="qbox">${role}<h1>${esc(r.prompt.q)}</h1></div>
+  ${joined ? `<div class="board card" style="padding:10px">${order.map((x, i) => `<div class="tier ${!r.mine && arr.slot === i ? 'pick' : ''}" data-slot="${i}"><b ${T(i)}>${label(i, r.slots)}</b>${x === null ? `<button class="in" data-act="slot" data-v="${i}" aria-label="${label(i, r.slots)}の段を選ぶ"></button>` : `<div class="in"><button class="word" data-word="${x}" ${r.mine ? 'disabled' : ''}>${wordHtml(r, x)}</button></div>`}</div>`).join('')}</div>` : '<p class="card">次のお題から参加できます。</p>'}
+  ${joined && !r.mine ? `<div class="tray" data-tray>${rest.map(i => `<button class="word" data-word="${i}">${wordHtml(r, i)}</button>`).join('')}${full ? '<p>押すと戻せます。ドラッグで入れかえも。</p>' : ''}</div>
+  <button class="btn go" data-act="submit" ${full ? '' : 'disabled'}>これで決定</button>` : ''}
+  ${r.mine ? `<div class="row"><p class="grow"><b>決定しました。</b>みんなを待っています。</p><button class="btn small" data-act="undo">並べなおす</button></div>` : ''}
+  ${session ? `<div class="crowd">${r.members.map(id => `<span class="who ${r.done.includes(id) ? '' : 'wait'}">${face(P(id).face, 26)}${esc(P(id).name)}${r.done.includes(id) ? '<span class="tick">決定</span>' : ''}</span>`).join('')}</div>` : ''}
+  <div class="row">${lead && !r.done.length && r.rerolls ? `<button class="btn small" data-act="reroll">お題を変える（あと${r.rerolls}回）</button>` : ''}${session && isHost() && r.done.length ? '<button class="btn small" data-act="force">待たずに進める</button>' : ''}</div></div>`;
+}
+
+function revealView() {
+  const r = view.round, all = r.shown === r.slots, can = isHost() || r.main === view.me, guessers = r.members.filter(id => id !== r.main);
+  const rows = [...Array(r.slots).keys()].map(pos => {
+    const row = r.rows.find(x => x.pos === pos), b = `<b ${T(pos)}>${label(pos, r.slots)}</b>`;
+    if (!row) return `<div class="tier big hidden">${b}<div class="in">？</div></div>`;
+    const fresh = pos === r.slots - r.shown ? 'new' : '';
+    if (r.main) {
+      const hit = guessers.filter(id => row.votes[id] === row.answer);
+      const tag = hit.length === guessers.length && guessers.length > 1 ? '<span class="tag">全員に読まれた</span>' : hit.length === 1 && guessers.length > 1 ? '<span class="tag">ひとりだけ的中</span>' : '';
+      return `<div class="tier big ${fresh}">${b}<div class="in"><span class="word">${wordHtml(r, row.answer)}</span><span class="hits">${tag}${hit.length ? hit.map(id => `<span title="${esc(P(id).name)}">${face(P(id).face, 36, 'wow')}<span style="position:absolute;clip-path:inset(50%)">${esc(P(id).name)}が的中</span></span>`).join('') : '<small>だれも当たらず</small>'}</span></div></div>`;
+    }
+    if (row.same) return `<div class="tier big ${fresh}">${b}<div class="in"><span class="word">${wordHtml(r, Object.values(row.votes)[0])}</span><span class="hits"><span class="tag" style="background:var(--t3)">そろった！</span></span></div></div>`;
+    const g = {}; for (const [id, x] of Object.entries(row.votes)) (g[x] ??= []).push(id);
+    return `<div class="tier big ${fresh}">${b}<div class="in">${Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([x, ids]) => `<span class="vote">${esc(r.prompt.items[x])} ← ${ids.map(id => esc(P(id).name)).join('・')}</span>`).join('')}</div></div>`;
+  }).join('');
+  const hits = Object.fromEntries(guessers.map(id => [id, r.rows.filter(x => x.votes[id] === x.answer).length]));
+  const perfect = guessers.filter(id => hits[id] === r.slots);
+  let end = '';
+  if (all && r.main) end = `<div class="card stack"><h2>${perfect.length ? `${perfect.map(id => esc(P(id).name)).join('・')}、全問正解！` : `いちばん読めたのは${(m => guessers.filter(id => hits[id] === m).map(id => esc(P(id).name)).join('・') + `（${m}つ的中）`)(Math.max(...guessers.map(id => hits[id])))}`}</h2>
+    <p>「なんで『${esc(r.prompt.items[r.rows.find(x => x.pos === 0).answer])}』が1位？」と、${esc(P(r.main).name)}さんに聞いてみよう。</p>
+    <div class="scroll"><table><thead><tr><th></th><th>${face(P(r.main).face, 30)}${esc(P(r.main).name)}</th>${guessers.map(id => `<th>${face(P(id).face, 30, hits[id] ? 'smile' : 'flat')}${esc(P(id).name)}</th>`).join('')}</tr></thead><tbody>${[...r.rows].reverse().map(row => `<tr><th>${label(row.pos, r.slots)}</th><td class="ans">${esc(r.prompt.items[row.answer])}</td>${guessers.map(id => `<td class="${row.votes[id] === row.answer ? 'hit' : ''}">${esc(r.prompt.items[row.votes[id]])}</td>`).join('')}</tr>`).join('')}<tr><th></th><td></td>${guessers.map(id => `<td class="ans">+${hits[id] + (hits[id] === r.slots ? PERFECT_BONUS : 0)}点</td>`).join('')}</tr></tbody></table></div></div>`;
+  else if (all) end = `<div class="card stack"><h2>${r.ok ? `全員一致！${view.streak > 1 ? ` ${view.streak}問連続` : ''}` : 'そろわなかった…'}</h2><p>${r.ok ? 'みんなの見ている世界が同じでした。' : `連続記録はここまで。最高は${view.best}問です。どうしてそう思ったか聞いてみよう。`}</p></div>`;
+  const last = view.no >= view.total;
+  return `<div class="play"><div class="meta"><span>${count()}</span><span>${from(r)}</span></div><div class="qbox">${r.main ? who(r.main, 34) : ''}<h1>${esc(r.prompt.q)}</h1></div>
+  <div class="board">${rows}</div>
+  ${can ? all ? `<button class="btn go" data-act="next">${last ? '表彰式へ' : '次のお題へ'}</button>` : `<button class="btn go" data-act="reveal">${label(r.slots - 1 - r.shown, r.slots)}${r.slots > 5 ? '位' : 'の段'}をめくる</button>` : `<p>${esc(P(r.main ?? view.host).name)}さんが${all ? '次に進める' : 'めくる'}のを待っています。</p>`}${end}</div>`;
+}
+
+function endView() {
+  const x = view.result, s = view.settings, rank = [...view.players].sort((a, b) => b.score - a.score);
+  return `<div class="play" style="max-width:860px"><div class="qbox"><h1>${s.mode === 'guess' ? '表彰式' : `${x.rounds}問中${x.cleared}問で全員一致`}</h1>${s.mode === 'unison' ? `<p><b>最高連続記録 ${view.best}問</b></p>` : ''}</div>
+  ${x.pair ? `<div class="pair"><p>いちばん相性のいいふたり</p><div class="duo">${x.pair.ids.map(id => face(P(id).face, 92, 'wow')).join('')}</div><p class="names">${x.pair.ids.map(id => esc(P(id).name)).join(' と ')}</p><p class="rate">${x.pair.rate}%</p></div>` : ''}
+  <div class="awards">${x.awards.map(a => `<div class="card award"><h3>${a.title}</h3><div class="crowd">${a.ids.map(id => who(id, 44)).join('')}</div><p>${a.why}</p></div>`).join('')}</div>
+  ${s.mode === 'guess' ? `<div class="card"><h3>的中ポイント</h3><ol class="list">${rank.map(p => `<li><b style="width:2.2em">${rank.findIndex(q => q.score === p.score) + 1}位</b>${who(p.id, 34)}<span class="grow"></span><b>${p.score}点</b></li>`).join('')}</ol></div>` : ''}
+  ${x.pairs.length > 1 ? `<div class="card stack"><h3>みんなの相性</h3>${x.pairs.slice(0, 10).map(p => `<div class="bar"><span>${p.ids.map(id => esc(P(id).name)).join('×')}</span><i style="--w:${p.rate}%"></i><span>${p.rate}%</span></div>`).join('')}</div>` : ''}
+  ${isHost() ? '<button class="btn go" data-act="lobby">もう一回あそぶ</button>' : `<p>${esc(P(view.host).name)}さんを待っています。</p>`}</div>`;
+}
+
+const packLine = p => `${p.prompts.length}問`;
+function packsView() {
+  const p = myPacks.find(x => x.id === openPack);
+  if (!p) return `<div class="play"><h2>自分のお題パック</h2>
+    <div class="card stack">${myPacks.length ? `<ul class="list">${myPacks.map(x => `<li><span class="grow"><b>${esc(x.title)}</b><br><small>${packLine(x)}</small></span><button class="btn small" data-act="openpack" data-v="${x.id}">ひらく</button></li>`).join('')}</ul>` : '<p>まだパックがありません。身内ネタのお題を作って、部屋に持ち寄りましょう。</p>'}
+    <button class="btn go" data-act="newpack">新しいパックをつくる</button><button class="btn" data-act="import" style="box-shadow:none;background:#f3eef7">パックコードを読みこむ</button></div></div>`;
+  return `<div class="play"><button class="link" data-act="openpack" data-v="" style="justify-self:start">パックの一覧へ</button>
+  <div class="card stack"><label for="pt">パックの名前</label><input type="text" id="pt" data-title maxlength="24" value="${esc(p.title)}">
+  <div class="row"><button class="btn small" data-act="copypack">パックコードをコピー</button>${SINGLE ? '' : `<button class="btn small" data-act="publish">${p.key ? 'ひろばの内容を更新' : 'お題ひろばに公開'}</button>${p.key ? '<button class="btn small" data-act="unpublish">公開をやめる</button>' : ''}`}<button class="btn small" data-act="delpack">パックを消す</button></div></div>
+  <div class="card stack"><h3>お題を足す</h3>${promptForm()}</div>
+  ${p.prompts.length ? `<div class="card"><h3>${packLine(p)}</h3><ul class="list">${p.prompts.map((x, i) => `<li><span class="grow"><b>${esc(x.q)}</b><br><small>${x.items ? x.items.map(esc).join('、') : '参加者の名前を並べる'}</small></span><button class="link" data-act="delprompt" data-v="${i}">消す</button></li>`).join('')}</ul></div>` : ''}</div>`;
+}
+const promptForm = () => `<form class="stack" data-form="prompt"><input type="text" name="q" id="pq" aria-label="お題" maxlength="${LIMITS.q}" placeholder="例：部活の思い出で濃い順は？" required>
+  <div class="row"><label><input type="radio" name="kind" value="words" checked> 5つのことば</label><label><input type="radio" name="kind" value="names"> 参加者の名前（全員一致用）</label></div>
+  <div class="stack" data-items style="gap:8px">${[1, 2, 3, 4, 5].map(i => `<input type="text" name="i" id="pi${i}" aria-label="ことば${i}" maxlength="${LIMITS.item}" placeholder="ことば${i}">`).join('')}</div>
+  <button class="btn main">足す</button></form>`;
+
+let plaza = { sort: 'pop', q: '', packs: null };
+function plazaView() {
+  return `<div class="play"><h2>お題ひろば</h2><form class="row" data-form="plaza" style="flex-wrap:nowrap"><input type="text" id="pzq" name="q" aria-label="さがす" value="${esc(plaza.q)}" placeholder="パックをさがす"><button class="btn main">さがす</button></form>
+  <div class="seg">${[['pop', '人気順'], ['new', '新しい順']].map(([v, t]) => `<button data-act="sort" data-v="${v}" aria-pressed="${plaza.sort === v}" style="background:${plaza.sort === v ? '' : '#fff'}">${t}</button>`).join('')}</div>
+  <div class="card">${!plaza.packs ? '<p>読みこんでいます…</p>' : plaza.packs.length ? `<ul class="list">${plaza.packs.map(p => `<li><span class="grow"><b>${esc(p.title)}</b><br><small>${esc(p.author)}さん・${p.count}問・${p.plays}回もらわれた</small><br>${esc(p.sample)}</span><button class="btn small" data-act="peek" data-v="${esc(p.id)}">見る</button></li>`).join('')}</ul>` : '<p>まだパックがありません。「お題をつくる」から最初のパックを公開できます。</p>'}</div></div>`;
+}
+const loadPlaza = guard(async () => { plaza.packs = (await api('packs', { q: plaza.q, sort: plaza.sort })).packs; if (screen === 'plaza') render(); });
+
+let lastScene = '';
+function render() {
+  const inGame = screen === 'game' && view, r = view?.round;
+  $('#top').innerHTML = `<button class="logo" data-act="${inGame ? 'leave' : 'home'}">よみティア</button><button class="link" data-act="mute" aria-pressed="${!muted}">音${muted ? 'なし' : 'あり'}</button>${inGame ? `${isHost() && ['rank', 'reveal'].includes(view.phase) ? '<button class="link" data-act="finish">終わる</button>' : ''}<button class="link" data-act="leave">出る</button>` : screen === 'home' ? '' : '<button class="link" data-act="home">ホーム</button>'}`;
+  if (drag) return; // 指でつかんでいる間は描き直さない。離したときに描く
+  const focus = document.activeElement?.closest?.('#app [id], #app [data-act], #app [data-word]');
+  const sel = focus && (focus.id ? '#' + focus.id : focus.dataset.word ? `#app [data-word="${focus.dataset.word}"]` : `#app [data-act="${focus.dataset.act}"]${focus.dataset.k ? `[data-k="${focus.dataset.k}"]` : ''}${focus.dataset.v ? `[data-v='${focus.dataset.v}']` : ''}`);
+  const html = inGame ? { lobby: lobbyView, rank: rankView, reveal: revealView, end: endView }[view.phase]() : { home: homeView, local: localView, packs: packsView, plaza: plazaView }[screen]();
+  $('#app').innerHTML = (offline ? '<p class="off" role="alert">つなぎ直しています…</p>' : '') + html;
+  if (sel) document.querySelector(sel)?.focus({ preventScroll: true });
+  const scene = inGame ? view.phase + (r?.key ?? '') + (local?.ready ?? '') : screen + openPack;
+  if (scene !== lastScene) { lastScene = scene; scrollTo(0, 0); }
+  tick();
+  if (inGame && view.phase === 'reveal' && r.shown && heard !== r.key + '/' + r.shown) {
+    heard = r.key + '/' + r.shown;
+    $('#app .tier.new')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const f = 330 * 2 ** (r.shown / r.slots), row = r.rows.at(-1), good = r.main ? Object.values(row.votes).filter(v => v === row.answer).length > 1 : row.same;
+    beep([f], ...(good ? [[f * 1.26, .3], [f * 1.5, .4, .3]] : [[f * .75, .3, .3]]), ...(r.ok ? [[784, .7], [988, .82], [1175, .94, .5]] : []));
+  }
+  if (inGame && view.phase === 'end' && heard !== 'end') { heard = 'end'; beep([523], [659, .13], [784, .26], [1047, .4, .7]); }
+}
+function tick() {
+  const el = $('#timer'), d = view?.round?.deadline; if (!el || !d) return;
+  const left = Math.max(0, Math.ceil((d - Date.now() - clock) / 1000));
+  el.textContent = `のこり${left}秒`; el.classList.toggle('hot', left <= 10);
+}
+setInterval(tick, 500);
+
+// ───────── ダイアログ
+const dlg = $('#dlg');
+function open(html) { dlg.innerHTML = `<div class="stack">${html}</div>`; if (!dlg.open) dlg.showModal(); }
+const closeBtn = '<button class="btn" data-act="close">とじる</button>';
+let onYes;
+function ask(title, body, yes, fn) { onYes = fn; open(`<h2 id="dlg-title">${title}</h2><p>${body}</p><div class="row"><button class="btn go grow" data-act="yes">${yes}</button><button class="btn grow" data-act="close">やめる</button></div>`); }
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); toast(done); }
+  catch { open(`<h2 id="dlg-title">コピーしてください</h2><textarea rows="5" readonly aria-label="コピーする文字">${esc(text)}</textarea>${closeBtn}`); dlg.querySelector('textarea').select(); }
+}
+const savePacks = () => store.set('packs', myPacks);
+const uid = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+const encode = p => 'YT1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([p.title, p.prompts.map(x => x.items ? [x.q, ...x.items] : [x.q])])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function decode(code) {
+  try {
+    const raw = atob(code.trim().replace(/^YT1\./, '').replace(/-/g, '+').replace(/_/g, '/'));
+    const [title, list] = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt())));
+    return { title: clean(title, 24) || 'もらったパック', prompts: list.slice(0, LIMITS.custom).map(([q, ...items]) => checkPrompt(items.length ? { q, items } : { q, kind: 'names' })) };
+  } catch { throw new GameError('このコードは読みこめません'); }
+}
+const addPack = p => { myPacks.push({ id: uid().slice(0, 8), ...p }); savePacks(); };
+
+const rules = () => open(`<h2 id="dlg-title">遊びかた</h2><h3>順位あて（2人から）</h3><ol class="how-list"><li>お題が出たら、主役が5つのことばをこっそりSからDに並べます。</li><li>ほかの人は主役になりきって、その並びを予想します。</li><li>下の段から1つずつめくって答え合わせ。1段当てると1点、全問正解はさらに${PERFECT_BONUS}点です。</li><li>全員が主役をしたら、表彰と相性の発表です。</li></ol><h3>全員一致（3人から）</h3><ol class="how-list"><li>「ゾンビに最初にかまれそうな順は？」のようなお題で、参加者の名前を並べます。</li><li>全員が同じ答えなら成功。何問続けてそろうかに挑戦します。むずかしいときは「1位だけ」にできます。</li></ol><h3>並べかた</h3><p>ことばを押すと上の空いた段から入ります。先に段を押すと、その段に入ります。ドラッグでも動かせます。</p>${closeBtn}`);
+
+// ───────── 並べる
+function place(word, slot) {
+  const o = arr.order, was = o.indexOf(word);
+  if (slot === null) { if (was >= 0) o[was] = null; }
+  else { const old = o[slot]; if (was >= 0) o[was] = old; o[slot] = word; }
+  arr.slot = null; beep([slot === null ? 300 : 440 + 60 * (arr.order.length - slot), 0, .08]);
+  render();
+  if (session) send({ type: 'draft', key: view.round.key, order: o });
+}
+function tapWord(w) {
+  if (arr.order.includes(w)) return place(w, null);
+  const s = arr.slot ?? arr.order.indexOf(null);
+  if (s >= 0) place(w, s);
+}
+let drag = null, skipClick = 0;
+const slotAt = (x, y) => document.elementFromPoint(x, y)?.closest('[data-slot],[data-tray]');
+function dropDrag(e, cancel) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (!d.ghost) return;
+  d.ghost.remove(); skipClick = Date.now();
+  const t = cancel ? null : slotAt(e.clientX, e.clientY);
+  // つかんでいる間にお題が変わった・締め切られたら置かない
+  if (t && view?.phase === 'rank' && !view.round.mine && arr.key === view.round.key + view.me && d.key === arr.key) place(d.word, t.dataset.slot !== undefined ? +t.dataset.slot : null);
+  else render();
+}
+document.addEventListener('pointerdown', e => {
+  const w = e.target.closest('#app [data-word]');
+  if (w && !w.disabled && !drag && e.button === 0) drag = { id: e.pointerId, el: w, word: +w.dataset.word, x: e.clientX, y: e.clientY, key: arr.key };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('ghost'); drag.ghost.removeAttribute('data-word'); document.body.append(drag.ghost); drag.el.classList.add('drag');
+  }
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+  const t = slotAt(e.clientX, e.clientY);
+  document.querySelectorAll('.tier.over').forEach(x => x !== t && x.classList.remove('over'));
+  if (t?.dataset.slot !== undefined) t.classList.add('over');
+});
+document.addEventListener('pointerup', e => dropDrag(e)); document.addEventListener('pointercancel', e => dropDrag(e, true));
+
+// ───────── 操作
+const go = s => { screen = s; openPack = null; if (s === 'plaza') { plaza.packs = null; loadPlaza(); } render(); };
+const pack = () => myPacks.find(x => x.id === openPack);
+const actions = {
+  home: () => go('home'), go: v => go(v), rules, close: () => dlg.close(), yes: () => { dlg.close(); onYes(); },
+  mute: () => { muted = !muted; store.set('muted', muted); render(); if (!muted) beep([660]); },
+  create: async () => { store.set('name', form.name); connect(await api('create', { name: form.name })); },
+  addname: () => { form.names.push(''); render(); $('#n' + (form.names.length - 1)).focus(); },
+  delname: v => { form.names.splice(+v, 1); render(); },
+  invite: async v => { const text = `よみティアで遊ぼう！部屋コード ${session.code}`; if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { return await navigator.share({ title: 'よみティア', text, url: v }); } catch (e) { if (e.name === 'AbortError') return; } } copy(v, '招待リンクをコピーしました'); },
+  kick: v => ask(`${esc(P(v).name)}さんを外しますか？`, '部屋コードがあれば、また入れます。', '外す', () => send({ type: 'kick', id: v })),
+  set: (v, el) => send({ type: 'settings', settings: { [el.dataset.k]: JSON.parse(v) } }),
+  pack: v => { const p = view.settings.packs; send({ type: 'settings', settings: { packs: p.includes(v) ? p.filter(x => x !== v) : [...p, v] } }); },
+  start: () => send({ type: 'start' }), ready: () => { local.ready = local.turn; render(); },
+  slot: v => { if (view.round.mine) return; arr.slot = arr.slot === +v ? null : +v; render(); },
+  submit: () => { const a = { type: 'submit', key: view.round.key, order: arr.order }; beep([520], [780, .1]); return send(a); },
+  undo: async () => { arr.key = null; await send({ type: 'undo' }); },
+  reroll: () => send({ type: 'reroll' }, session || view.round.main ? undefined : view.host),
+  force: () => ask('待たずに進めますか？', 'まだの人は、並べかけのまま決定します。', '進める', () => send({ type: 'force' })),
+  reveal: () => send({ type: 'reveal', shown: view.round.shown }), next: () => send({ type: 'next' }), lobby: () => { heard = ''; return send({ type: 'lobby' }); },
+  finish: () => ask('ここで終わりますか？', 'いままでの答え合わせで表彰します。', '終わる', () => send({ type: 'finish' }, view.host)),
+  leave: () => ask('部屋から出ますか？', session ? 'ほかの人はそのまま続けられます。' : 'いまのゲームは消えます。', '出る', async () => { if (session) { const s = session; quit(); await api('act', { code: s.code, token: s.token, action: { type: 'leave' } }).catch(() => {}); } else quit(); }),
+  bring: () => open(`<h2 id="dlg-title">お題を入れる</h2>${myPacks.some(p => p.prompts.length) ? `<ul class="list">${myPacks.filter(p => p.prompts.length).map(p => `<li><span class="grow"><b>${esc(p.title)}</b> <small>${packLine(p)}</small></span><button class="btn small" data-act="bringpack" data-v="${p.id}">全部入れる</button></li>`).join('')}</ul>` : ''}<h3>その場でつくる</h3>${promptForm()}${closeBtn}`),
+  bringpack: async v => { await send({ type: 'addCustom', prompts: myPacks.find(p => p.id === v).prompts }); dlg.close(); },
+  mine: () => open(`<h2 id="dlg-title">自分のお題</h2><ul class="list">${view.custom.mine.map(c => `<li><span class="grow">${esc(c.q)}</span><button class="link" data-act="unbring" data-v="${esc(c.id)}">取り下げる</button></li>`).join('')}</ul>${closeBtn}`),
+  unbring: v => { dlg.close(); return send({ type: 'removeCustom', id: v }); },
+  openpack: v => { openPack = v || null; render(); },
+  newpack: () => { addPack({ title: '新しいパック', prompts: [] }); openPack = myPacks.at(-1).id; render(); $('#pt').select(); },
+  delpack: () => ask('このパックを消しますか？', 'もとに戻せません。' + (pack().key ? 'ひろばの公開もやめます。' : ''), '消す', guard(async () => { const p = pack(); if (p.key) await api('unpublish', { key: p.key }); myPacks = myPacks.filter(x => x !== p); openPack = null; savePacks(); render(); })),
+  delprompt: v => { pack().prompts.splice(+v, 1); savePacks(); render(); },
+  copypack: () => { if (!pack().prompts.length) throw new GameError('先にお題を足してください'); return copy(encode(pack()), 'パックコードをコピーしました'); },
+  import: () => open(`<h2 id="dlg-title">パックコードを読みこむ</h2><form class="stack" data-form="import"><textarea name="code" id="ic" rows="4" aria-label="パックコード" placeholder="YT1. から始まる文字"></textarea><button class="btn go">読みこむ</button></form>${closeBtn}`),
+  publish: () => ask('お題ひろばに公開しますか？', 'パックの名前・中身と、あなたの名前（' + esc(form.name || 'ななし') + '）をだれでも見られます。実在の人の名前や個人情報が入っていないか確かめてください。', '公開する', guard(async () => { const p = pack(), key = p.key ?? uid(); await api('publish', { title: p.title, author: form.name, prompts: p.prompts, key }); p.key = key; savePacks(); render(); toast('公開しました'); })),
+  unpublish: async () => { const p = pack(); await api('unpublish', { key: p.key }); delete p.key; savePacks(); render(); toast('公開をやめました'); },
+  sort: v => { plaza.sort = v; render(); return loadPlaza(); },
+  peek: async v => { const p = await api('pack', { id: v }); open(`<h2 id="dlg-title">${esc(p.title)}</h2><ul class="list">${p.prompts.map(x => `<li><span><b>${esc(x.q)}</b><br><small>${x.items ? x.items.map(esc).join('、') : '参加者の名前を並べる'}</small></span></li>`).join('')}</ul><div class="row"><button class="btn go grow" data-act="take" data-v="${esc(v)}">自分のパックに入れる</button>${closeBtn}</div><button class="link" data-act="report" data-v="${esc(v)}">問題のある内容を報告する</button>`); },
+  take: async v => { const p = await api('pack', { id: v, take: true }); addPack({ title: p.title, prompts: p.prompts }); dlg.close(); toast('自分のパックに入れました'); },
+  report: async v => { await api('report', { id: v }); dlg.close(); toast('報告しました'); },
+};
+document.addEventListener('click', guard(async e => {
+  if (Date.now() - skipClick < 80) return;
+  const w = e.target.closest('#app [data-word]');
+  if (w) return w.disabled ? null : tapWord(+w.dataset.word);
+  const b = e.target.closest('[data-act]');
+  if (b) await actions[b.dataset.act](b.dataset.v, b);
+}));
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f) { form[t.dataset.f] = t.value; if (t.dataset.f === 'name') store.set('name', t.value); }
+  if (t.dataset.n) { form.names[+t.dataset.n] = t.value; store.set('names', form.names); }
+  if (t.dataset.title !== undefined) { pack().title = t.value; savePacks(); }
+  if (t.name === 'kind') t.form.querySelector('[data-items]').hidden = t.value === 'names';
+});
+const forms = {
+  join: async () => { store.set('name', form.name); connect(await api('join', { name: form.name, code: form.code.trim() })); },
+  local: () => {
+    const g = createGame(), names = form.names.map(n => clean(n, LIMITS.name)).filter(Boolean);
+    if (names.length < 2) throw new GameError('2人以上の名前を入れてください');
+    names.forEach((n, i) => addPlayer(g, 'p' + i, n));
+    local = { game: g, ready: null }; syncLocal();
+  },
+  prompt: async (f, el) => {
+    const p = checkPrompt({ q: f.get('q'), kind: f.get('kind'), items: f.getAll('i') });
+    if (screen === 'packs') {
+      if (pack().prompts.length >= LIMITS.custom) throw new GameError(`1つのパックは${LIMITS.custom}問までです`);
+      pack().prompts.push(p); savePacks(); render(); $('#pq').focus();
+    } else { await send({ type: 'addCustom', prompts: [p] }); el.reset(); el.querySelector('[data-items]').hidden = false; el.q.focus(); }
+    toast('お題を足しました');
+  },
+  import: f => { addPack(decode(String(f.get('code')))); dlg.close(); render(); toast('読みこみました'); },
+  plaza: f => { plaza.q = f.get('q'); return loadPlaza(); },
+};
+document.addEventListener('submit', guard(async e => { e.preventDefault(); await forms[e.target.dataset.form](new FormData(e.target), e.target); }));
+
+// ───────── 続きから
+const saved = store.get('session'), savedLocal = store.get('local');
+if (!SINGLE && saved && (!form.code || form.code === saved.code)) connect(saved);
+else if (savedLocal?.game && !form.code) { local = { game: savedLocal.game, ready: null }; try { syncLocal(); } catch { quit(); } }
+render();
+</script>
+</body>
+</html>

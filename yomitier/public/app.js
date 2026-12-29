@@ -96,8 +96,14 @@ function quit() {
   if (!SINGLE) history.replaceState(null, '', location.pathname);
   render();
 }
+let queue = Promise.resolve();
 const send = guard(async (action, as) => {
-  if (session) return void await api('act', { code: session.code, token: session.token, action });
+  if (session) { // 通信の遅れで順番が入れ替わらないよう、押した順に1つずつ送る
+    const body = { code: session.code, token: session.token, action };
+    const sent = queue.then(() => api('act', body));
+    queue = sent.catch(() => {});
+    return void await sent;
+  }
   const next = structuredClone(local.game);
   act(next, as ?? view.me, action, ctx);
   local.game = next; syncLocal();
@@ -366,7 +372,7 @@ const actions = {
   force: () => ask('待たずに進めますか？', 'まだの人は、並べかけのまま決定します。', '進める', () => send({ type: 'force' })),
   reveal: () => send({ type: 'reveal', shown: view.round.shown }), next: () => send({ type: 'next' }), lobby: () => { heard = ''; return send({ type: 'lobby' }); },
   finish: () => ask('ここで終わりますか？', 'いままでの答え合わせで表彰します。', '終わる', () => send({ type: 'finish' }, view.host)),
-  leave: () => ask('部屋から出ますか？', session ? 'ほかの人はそのまま続けられます。' : 'いまのゲームは消えます。', '出る', async () => { if (session) { const s = session; quit(); await api('act', { code: s.code, token: s.token, action: { type: 'leave' } }).catch(() => {}); } else quit(); }),
+  leave: () => ask('部屋から出ますか？', session ? 'ほかの人はそのまま続けられます。' : 'いまのゲームは消えます。', '出る', async () => { if (session) { const s = session; quit(); await queue; await api('act', { code: s.code, token: s.token, action: { type: 'leave' } }).catch(() => {}); } else quit(); }),
   bring: () => open(`<h2 id="dlg-title">お題を入れる</h2>${myPacks.some(p => p.prompts.length) ? `<ul class="list">${myPacks.filter(p => p.prompts.length).map(p => `<li><span class="grow"><b>${esc(p.title)}</b> <small>${packLine(p)}</small></span><button class="btn small" data-act="bringpack" data-v="${p.id}">全部入れる</button></li>`).join('')}</ul>` : ''}<h3>その場でつくる</h3>${promptForm()}${closeBtn}`),
   bringpack: async v => { await send({ type: 'addCustom', prompts: myPacks.find(p => p.id === v).prompts }); dlg.close(); },
   mine: () => open(`<h2 id="dlg-title">自分のお題</h2><ul class="list">${view.custom.mine.map(c => `<li><span class="grow">${esc(c.q)}</span><button class="link" data-act="unbring" data-v="${esc(c.id)}">取り下げる</button></li>`).join('')}</ul>${closeBtn}`),

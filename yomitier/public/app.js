@@ -165,7 +165,7 @@ function lobbyView() {
   ${s.mode === 'guess' ? `<div><p><b>主役の回数</b></p>${seg('laps', s.laps, [[1, 'ひとり1回'], [2, '2回'], [3, '3回']], h)}</div>`
       : `<div><p><b>問題の数</b></p>${seg('questions', s.questions, [[3, '3問'], [5, '5問'], [10, '10問'], [20, '20問']], h)}</div><div><p><b>そろえる範囲</b></p>${seg('range', s.range, [['all', '全員の順位'], ['top3', '3位まで'], ['top1', '1位だけ']], h)}</div>`}
   ${session ? `<div><p><b>制限時間</b></p>${seg('timer', s.timer, [[0, 'なし'], [60, '60秒'], [90, '90秒'], [180, '3分']], h)}</div>` : ''}
-  <div><p><b>お題のパック</b> <small>${cnt}問${mine ? `＋持ち寄り${mine}問` : ''}</small></p><div class="seg">${packs.map(p => `<button data-act="pack" data-v="${p.id}" aria-pressed="${s.packs.includes(p.id)}" ${h ? '' : 'disabled'}>${p.name}</button>`).join('')}</div></div>
+  <div><p><b>お題のパック</b> <small>${cnt}問${mine ? `＋持ち寄り${mine}問` : ''}</small></p>${h ? '<div class="row"><button class="link" data-act="packall" data-v="1">全部えらぶ</button><button class="link" data-act="packall" data-v="">全部はずす</button></div>' : ''}<div class="seg">${packs.map(p => `<button data-act="pack" data-v="${p.id}" aria-pressed="${s.packs.includes(p.id)}" ${h ? '' : 'disabled'}>${p.name}</button>`).join('')}</div></div>
   ${mine ? `<div><p><b>持ち寄ったお題</b></p>${seg('customFirst', s.customFirst, [[true, '先に出す'], [false, 'まぜて出す']], h)}</div>` : ''}
   ${h ? `<button class="btn go" data-act="start" ${n < need || !(cnt + mine) ? 'disabled' : ''}>${n < need ? `あと${need - n}人で始められます` : cnt + mine ? 'はじめる' : 'パックを選んでください'}</button>` : `<p>${esc(P(view.host).name)}さんが始めるのを待っています。</p>`}</div></div>`;
 }
@@ -375,6 +375,10 @@ const actions = {
   kick: v => ask(`${esc(P(v).name)}さんを外しますか？`, '部屋コードがあれば、また入れます。', '外す', () => send({ type: 'kick', id: v })),
   set: (v, el) => send({ type: 'settings', settings: { [el.dataset.k]: JSON.parse(v) } }),
   pack: v => { const p = view.settings.packs; send({ type: 'settings', settings: { packs: p.includes(v) ? p.filter(x => x !== v) : [...p, v] } }); },
+  packall: v => { // いまの遊びのパックだけをまとめて切りかえる
+    const kind = view.settings.mode === 'unison' ? 'names' : 'words', ids = PACKS.filter(p => p.kind === kind).map(p => p.id);
+    return send({ type: 'settings', settings: { packs: [...view.settings.packs.filter(x => !ids.includes(x)), ...(v ? ids : [])] } });
+  },
   start: () => send({ type: 'start' }), ready: () => { local.ready = local.turn; render(); },
   slot: v => { if (view.round.mine) return; arr.slot = arr.slot === +v ? null : +v; render(); },
   submit: () => { const a = { type: 'submit', key: view.round.key, order: arr.order }; beep([520], [780, .1]); return send(a); },
